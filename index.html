@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>ISO 13485 in Practice</title>
+<style>
+/* Layout: light white masthead, module rail on the left (chips on phones), one module at a time in the main column. */
+:root{
+  color-scheme:light;
+  --bg:#F5F7FA; --surface:#FFFFFF; --ink:#1F2336; --muted:#5A6479; --line:#DCE2EA;
+  --navy:#1F2336; --red:#B80F2E; --tint:#EBF0F5; --soft:#F0F3F8;
+  --ok:#17744A; --okbg:#E6F4EC; --bad:#B80F2E; --badbg:#FCEAED; --warn:#8F5500; --warnbg:#FBF1DE;
+  --fd:Arial,Helvetica,sans-serif; --fb:Arial,Helvetica,sans-serif; --slate:#475569; --mid:#94A3B8; --navy2:#2F3A5C;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 var(--fb);margin:0}
+h1,h2,h3,h4{font-family:var(--fd);letter-spacing:0;line-height:1.15;margin:0;text-wrap:balance}
+h1{font-size:clamp(1.9rem,4.2vw,2.8rem);font-weight:700}
+h2{font-size:clamp(1.55rem,3vw,2.05rem);font-weight:700}
+h3{font-size:1.2rem;font-weight:700}
+h4{font-size:1.1rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+p{margin:0 0 .8em;max-width:70ch}
+a{color:var(--red)}
+.mast{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--navy);color:#fff;border-bottom:3px solid var(--red)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--navy)}
+.mast-in{display:flex;align-items:center;gap:16px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));max-width:1240px;margin:auto}
+.wm{font:700 1.3rem var(--fb);color:#fff;white-space:nowrap}.wm i{color:var(--red);font-style:normal;padding:0 1px}.wm span{color:var(--mid);font-weight:400;font-size:.9rem;margin-left:6px}
+.hero{position:relative}
+.foot{background:var(--navy);color:var(--mid);font-size:.85rem;margin-top:24px}.foot-in{max-width:1240px;margin:0 auto;padding:18px max(16px,env(safe-area-inset-right,0px)) 28px max(16px,env(safe-area-inset-left,0px));display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.certwrap{max-width:920px;margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 10px rgba(31,35,54,.08);overflow:hidden}
+.certwrap svg{display:block;width:100%;height:auto}
+.logo i{color:var(--red);font-style:normal;padding:0 1px}
+.mast-t{flex:1;min-width:0;font-family:var(--fd);font-size:.8rem;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--mid);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prog{display:flex;align-items:center;gap:8px;font-size:.85rem;white-space:nowrap;color:#CBD5E1}
+.bar{width:110px;height:8px;background:var(--navy2);border-radius:4px;overflow:hidden}
+.bar b{display:block;height:100%;background:var(--red);width:0;transition:width .3s}
+.shell{display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;max-width:1240px;margin:auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 64px max(16px,env(safe-area-inset-left,0px))}
+.rail{position:sticky;top:80px;align-self:start;display:flex;flex-direction:column;gap:4px}
+.rail button{display:flex;align-items:center;gap:10px;text-align:left;background:none;border:0;border-left:3px solid transparent;padding:9px 10px;font:500 .95rem var(--fb);color:var(--ink);cursor:pointer;border-radius:0 6px 6px 0}
+.rail button:hover{background:var(--tint)}
+.rail button[aria-current="true"]{background:var(--surface);box-shadow:0 1px 3px rgba(31,35,54,.08);border-left-color:var(--red);font-weight:600}
+.rail .n{font-family:var(--fd);font-size:1.05rem;color:var(--muted);width:1.4em}
+.rail .tick{margin-left:auto;width:18px;height:18px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;flex:none}
+.rail .done .tick{background:var(--ok);border-color:var(--ok);color:#fff}
+.rail .tick svg{width:11px;height:11px;display:none}.rail .done .tick svg{display:block}
+svg.i{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+main{min-width:0}
+.hero{padding:26px 30px 24px;margin-bottom:16px;background:var(--navy);color:#fff;border-radius:10px}
+
+.hero h1,.hero h2{color:#fff}
+.hero p{color:#E2E8F0;font-size:1.05rem}
+.hero .kick{font-family:var(--fd);text-transform:uppercase;letter-spacing:.16em;color:var(--mid);font-size:.8rem;font-weight:700;margin-bottom:8px}
+.sec{margin:30px 0 12px}
+.sec h3{margin-bottom:6px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.card h3{font-size:1.2rem;margin-bottom:6px}
+.card p:last-child{margin-bottom:0}
+.card .ic{width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;margin-bottom:10px}
+.callout{border-left:4px solid var(--red);background:var(--surface);border-radius:0 8px 8px 0;padding:12px 16px;margin:14px 0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.callout b.t{font-family:var(--fd);text-transform:uppercase;letter-spacing:.07em;color:var(--red);display:block;font-size:.95rem}
+.callout p:last-child{margin:0}
+.pill{display:inline-block;font:600 .72rem var(--fb);letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:99px;background:var(--tint);color:var(--ink)}
+.pill.r{background:var(--red);color:#fff}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.w{background:var(--warnbg);color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--fd);text-transform:uppercase;letter-spacing:.06em;font-size:.8rem;background:var(--navy);color:#fff}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.scroll table{min-width:520px}
+.btn{font:600 .95rem var(--fb);background:var(--navy);color:#fff;border:0;border-radius:7px;padding:9px 16px;cursor:pointer}
+.btn.red{background:var(--red);color:#fff}.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{font:600 .9rem var(--fb);background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:7px 13px;border-radius:99px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+ul.t{margin:0 0 .8em;padding-left:1.15em}ul.t li{margin:.25em 0}
+.say,.avoid{border-radius:8px;padding:10px 14px;font-size:.95rem}
+.say{background:var(--okbg)}.avoid{background:var(--badbg)}
+.say b,.avoid b{font-family:var(--fd);text-transform:uppercase;letter-spacing:.07em;display:block}
+.say b{color:var(--ok)}.avoid b{color:var(--bad)}
+/* quiz + scenarios */
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.q .qt{font-weight:600;margin-bottom:10px}
+.opt{display:block;width:100%;text-align:left;background:var(--bg);border:1.5px solid var(--line);color:var(--ink);border-radius:8px;padding:9px 12px;margin:6px 0;font:inherit;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--navy)}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}
+.opt.no{background:var(--badbg);border-color:var(--bad);opacity:.85}
+.fb{font-size:.93rem;margin-top:8px;padding:8px 12px;border-radius:7px}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
+.mock{border:1px solid var(--line);border-radius:10px;background:var(--surface);overflow:hidden;margin:10px 0 14px}
+.mock .mh{background:var(--tint);padding:8px 14px;font-size:.85rem;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mock .mb{padding:12px 14px}
+.mock .att{display:inline-flex;gap:6px;align-items:center;margin-top:6px;font-size:.85rem;background:var(--warnbg);color:var(--warn);padding:3px 9px;border-radius:6px}
+.bub{max-width:86%;padding:8px 12px;border-radius:12px;margin:6px 0;background:var(--tint)}
+.bub.me{margin-left:auto;background:var(--soft)}
+.bub small{display:block;opacity:.7;font-size:.75rem}
+.slist{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.sbtn{display:flex;gap:12px;text-align:left;align-items:flex-start;background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:12px 14px;border-radius:10px;cursor:pointer;font:inherit}
+.sbtn:hover{border-color:var(--navy)}
+.sbtn .ic{width:36px;height:36px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;flex:none}
+.sbtn b{display:block;font-family:var(--fd);font-size:1.15rem;line-height:1.15}
+.sbtn small{color:var(--muted)}
+/* journey */
+details.j{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+details.j summary{cursor:pointer;padding:12px 16px;display:flex;align-items:center;gap:12px;font-weight:600;list-style:none}
+details.j summary::-webkit-details-marker{display:none}
+details.j summary .num{font-family:var(--fd);font-size:1.4rem;background:var(--red);color:#fff;width:34px;height:34px;display:grid;place-items:center;border-radius:50%;flex:none}
+details.j summary small{font-weight:400;color:var(--muted);margin-left:auto;text-align:right}
+details.j .jb{padding:2px 16px 16px}
+/* ladder */
+.lad{display:grid;gap:8px}
+.lv{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.lv .no{font-family:var(--fd);font-size:1.6rem;color:var(--navy);background:var(--tint);height:44px;border-radius:9px;display:grid;place-items:center}
+.lv.on{border-color:var(--red);box-shadow:0 0 0 3px var(--badbg)}.lv.on .no{background:var(--red);color:#fff}
+.lv small{color:var(--muted);display:block}
+input[type=range]{width:100%;accent-color:#B80F2E}
+.fld{display:flex;flex-direction:column;gap:4px;font-size:.9rem;font-weight:600}
+.fld input,.fld select{font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}
+.tg{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);cursor:pointer;margin-bottom:8px}
+.tg input{margin-top:4px;width:18px;height:18px;accent-color:#B80F2E}
+.res{border-radius:10px;padding:14px 18px;color:#fff;margin-top:12px}
+.res h3{font-size:1.8rem}
+.res.p1{background:var(--red)}.res.p2{background:#8F5500}.res.p3{background:#2C5E8A}.res.p4{background:#55637A}
+.mx td,.mx th{text-align:center}.mx td:first-child,.mx th:first-child{text-align:left}
+.m2{color:var(--ok);font-weight:700}.m1{color:var(--warn);font-weight:700}.m0{color:var(--muted)}
+.hl{background:var(--tint);border-radius:3px;padding:0 2px}
+.pid span.w{cursor:pointer;border-bottom:2px dotted var(--muted);padding:0 1px}
+.pid span.w.sel{background:var(--warnbg);border-bottom-color:var(--warn)}
+.pid span.w.good{background:var(--okbg);border-bottom-color:var(--ok)}
+.pid span.w.bad{background:var(--badbg);border-bottom-color:var(--bad)}
+.cert{border:3px double var(--navy);background:var(--surface);border-radius:6px;padding:32px 24px;text-align:center;margin-top:16px}
+.cert h2{color:var(--red)}
+.cert .nm{font-family:var(--fd);font-size:2.4rem;font-weight:700;margin:10px 0;border-bottom:2px solid var(--line);display:inline-block;padding:0 24px}
+.sort{display:grid;gap:8px}
+.sortrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+.sortrow .ch{display:flex;gap:6px;flex-wrap:wrap}
+.sortrow .ch button{font:600 .8rem var(--fb);padding:5px 10px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.sortrow .ch button.ok{background:var(--okbg);border-color:var(--ok)}.sortrow .ch button.no{background:var(--badbg);border-color:var(--bad)}
+.sortrow .why{grid-column:1/-1;font-size:.88rem;color:var(--muted)}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:30px;flex-wrap:wrap}
+@media(max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr);gap:14px}
+  .rail{position:static;flex-direction:row;overflow-x:auto;gap:6px;padding-bottom:6px}
+  .rail button{border:1px solid var(--line);border-radius:99px;white-space:nowrap;padding:7px 12px;background:var(--surface)}
+  .rail button[aria-current="true"]{border-color:var(--red)}
+  .rail .tick,.rail .lbl-long{display:none}
+  .mast-t{display:none}.bar{width:70px}
+  .hero{padding:20px 18px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.who{color:#fff;font-weight:700;font-size:.85rem;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.idp{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:8px;padding:14px 16px;margin:0 0 16px}
+.idp h3{margin:0 0 2px}.idp p{margin:0;color:var(--muted);font-size:.92rem}
+.idp input{font:inherit;padding:9px 10px;border:1px solid var(--line);border-radius:7px;min-width:260px;max-width:100%}
+.act{display:grid;gap:10px}.act .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.stp{display:flex;gap:12px;align-items:flex-start}.stp .c{width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;flex:none;font-size:.85rem}
+@media(max-width:640px){.who{display:none}}
+
+/* ---- infographics ---- */
+.inf{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px 10px;margin:14px 0}
+.inf>h4{margin:0 0 12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin:14px 0}
+.stat{background:var(--navy);color:#fff;border-radius:10px;padding:14px 12px;text-align:center}
+.stat b{display:block;font-size:2rem;line-height:1.05;font-weight:700}
+.stat span{font-size:.78rem;color:#CBD5E1;text-transform:uppercase;letter-spacing:.08em}
+.stat.r{background:var(--red)}
+.flow{display:flex;gap:16px;margin-bottom:8px}
+.fs{flex:1 1 0;min-width:0;position:relative;background:var(--tint);border-radius:9px;padding:12px 10px;text-align:center;font-size:.88rem;line-height:1.35;border:0;font-family:inherit;color:var(--ink)}
+.fs b{display:block;font-size:.95rem;margin-bottom:2px}
+.fs::after{content:"";position:absolute;right:-13px;top:50%;margin-top:-7px;border:7px solid transparent;border-left:7px solid var(--red);border-right:0}
+.fs:last-child::after{display:none}
+.fs .c{width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;margin:0 auto 6px;font-weight:700}
+.fs .c svg{width:20px;height:20px}
+.flow.good .fs .c{background:var(--ok)}.flow.good .fs{background:var(--okbg)}.flow.good .fs::after{border-left-color:var(--ok)}
+.flow.bad .fs{background:var(--badbg)}
+.flow.navy .fs .c{background:var(--navy)}
+button.fs{cursor:pointer}button.fs:hover{outline:2px solid var(--red)}
+.flow.s8{flex-wrap:wrap;row-gap:12px}.flow.s8 .fs{flex:1 1 calc(25% - 16px)}.flow.s8 .fs:nth-child(4n)::after{display:none}
+.lane-t{font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin:6px 0 6px}
+.lane-t.g{color:var(--ok)}.lane-t.b{color:var(--red)}
+.hub{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:stretch}
+.hub .n{background:var(--tint);border-radius:9px;padding:10px 8px;text-align:center;font-size:.82rem;line-height:1.3;display:flex;flex-direction:column;justify-content:center}
+.hub .n b{font-size:.92rem;display:block}
+.hub .core{background:var(--red);color:#fff;border-radius:50%;aspect-ratio:1;max-height:150px;margin:auto;width:100%;max-width:150px;display:grid;place-items:center;text-align:center;font-weight:700;padding:10px}
+.dec{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:16px;align-items:stretch}
+.dec>.fs::after{display:block}
+.dec .out{display:grid;gap:10px}
+.dec .o{border-radius:9px;padding:12px;color:#fff;font-size:.88rem;line-height:1.35}
+.dec .o b{display:block;font-size:1rem}
+.dec .o.r{background:var(--red)}.dec .o.n{background:var(--navy)}
+.gt{display:grid;grid-template-columns:44px 1fr;gap:10px 10px;align-items:center}
+.gt .lbl{font-weight:700;color:var(--navy)}
+.gt .lane{position:relative;height:34px;background:var(--tint);border-radius:7px}
+.gt .bar2{position:absolute;left:0;top:0;bottom:0;border-radius:7px;background:var(--navy);color:#fff;font-size:.78rem;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;white-space:nowrap}
+.gt .bar2.r{background:var(--red)}.gt .bar2.s{background:var(--slate)}
+.gt .dot{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fff;border:3px solid var(--navy);z-index:2}
+.gt .dia{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;background:#fff;border:3px solid var(--red);transform:rotate(45deg);z-index:2}
+.gt .ax{display:flex;justify-content:space-between;font-size:.74rem;color:var(--muted);margin-top:-2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.8rem;color:var(--muted);margin:10px 0 4px}
+.legend i{display:inline-block;vertical-align:middle;margin-right:6px}
+.legend .d{width:12px;height:12px;border-radius:50%;border:3px solid var(--navy);background:#fff}
+.legend .m{width:11px;height:11px;border:3px solid var(--red);background:#fff;transform:rotate(45deg)}
+.legend .b{width:18px;height:10px;background:var(--navy);border-radius:3px}
+.hb{display:grid;grid-template-columns:minmax(120px,210px) 1fr;gap:8px 12px;align-items:center;font-size:.88rem}
+.hb .t{height:28px;background:var(--tint);border-radius:6px;position:relative}
+.hb .t b{position:absolute;left:0;top:0;bottom:0;background:var(--navy);border-radius:6px;color:#fff;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;font-size:.8rem;min-width:30px}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}
+.tl div{color:#fff;padding:10px 8px;font-size:.82rem;line-height:1.3;text-align:center}
+.tl div:first-child{border-radius:8px 0 0 8px}.tl div:last-child{border-radius:0 8px 8px 0}
+.tl b{display:block;font-size:.92rem}
+.par{background:repeating-linear-gradient(135deg,var(--red),var(--red) 10px,#9d0c26 10px,#9d0c26 20px);color:#fff;border-radius:8px;padding:10px 12px;font-size:.85rem;margin:6px 0 10px}
+.cv{display:grid;grid-template-columns:1fr 34px 1.1fr 34px 1fr;align-items:center;gap:6px}
+.cv .src{display:grid;gap:8px}
+.cv .src div{background:var(--tint);border-radius:9px;padding:10px;display:flex;gap:10px;align-items:center;font-size:.88rem}
+.cv .src .ci{width:32px;height:32px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;flex:none}
+.cv .src .ci svg{width:16px;height:16px}
+.cv .ar{color:var(--red);font-size:1.5rem;text-align:center;font-weight:700}
+.cv .core2{background:var(--navy);color:#fff;border-radius:10px;padding:16px 12px;text-align:center;font-size:.9rem}
+.cv .core2 b{display:block;font-size:1.05rem}
+.cv .outs{display:grid;gap:8px}.cv .outs div{background:var(--okbg);color:var(--ok);font-weight:700;border-radius:9px;padding:10px;text-align:center;font-size:.88rem}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.tk{border:1px solid var(--line);border-radius:9px;overflow:hidden;font-size:.88rem}
+.tk .h{padding:8px 12px;font-weight:700;color:#fff;display:flex;justify-content:space-between}
+.tk.ok .h{background:var(--ok)}.tk.no .h{background:var(--red)}
+.tk .rw{padding:8px 12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.tk .rw span:first-child{color:var(--muted)}
+.tk .bad{background:var(--badbg);color:var(--red);font-weight:700;text-decoration:line-through}
+.tk .good{color:var(--ok);font-weight:700}
+.ring{display:grid;grid-template-columns:200px 1fr;gap:22px;align-items:center}
+.ring svg.rg{width:200px;height:200px}
+.tp{display:grid;grid-template-columns:minmax(110px,190px) 1fr 44px;gap:8px 10px;align-items:center;font-size:.88rem;margin:6px 0}
+.tp .t{height:14px;background:var(--tint);border-radius:7px;overflow:hidden}.tp .t b{display:block;height:100%;border-radius:7px}
+.rv{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.rv button{font:600 .88rem var(--fb);background:var(--tint);border:1px solid var(--line);border-radius:99px;padding:6px 12px;cursor:pointer;color:var(--ink)}
+.rv button:hover{border-color:var(--red)}
+@media(max-width:760px){
+ .flow{flex-direction:column;gap:14px}.fs::after{right:50%;top:auto;bottom:-13px;margin:0 -7px 0 0;border:7px solid transparent;border-top:7px solid var(--red);border-bottom:0}
+ .flow.good .fs::after{border-top-color:var(--ok)}
+ .flow.s8 .fs{flex:1 1 calc(50% - 8px)}.flow.s8{flex-direction:row}.flow.s8 .fs::after{display:none}
+ .dec{grid-template-columns:1fr}.dec>.fs::after{right:50%;top:auto;bottom:-13px;margin:0 -7px 0 0;border:7px solid transparent;border-top:7px solid var(--red);border-bottom:0}
+ .cv{grid-template-columns:1fr}.cv .ar{transform:rotate(90deg)}
+ .cmp{grid-template-columns:1fr}.ring{grid-template-columns:1fr;justify-items:center}
+ .tl{grid-template-columns:1fr 1fr}.tl div{border-radius:8px!important}
+ .hb{grid-template-columns:1fr}.tp{grid-template-columns:1fr 44px}.tp>span:first-child{grid-column:1/-1}
+ .gt{grid-template-columns:34px 1fr}
+}
+
+
+.res.p1 small{color:#fff}
+.fld{min-width:0;max-width:100%}.fld select,.fld input{max-width:100%;min-width:0}
+.row>.fld{flex:1 1 220px}
+.flow.s8 .fs small{color:var(--muted);font-weight:700}
+.flow.navy .fs .c{font-size:1.1rem}
+</style>
+</head><body>
+<header class="mast"><div class="mast-in">
+  <div class="wm" aria-label="Nexus | hdc UK Ltd">Nexus <i>|</i> hdc<span>UK Ltd</span></div>
+  <div class="mast-t">Staff training programme &middot; ISO 13485 in Practice</div>
+  <div class="prog"><span class="who" id="who"></span><span id="pt">0 of 11</span><div class="bar"><b id="pb"></b></div></div>
+</div></header>
+<div class="shell">
+  <nav class="rail" id="rail" aria-label="Course modules"></nav>
+  <main id="main"></main>
+</div>
+<footer class="foot"><div class="foot-in"><div class="wm">Nexus <i>|</i> hdc<span>UK Ltd</span></div><span>Staff training programme</span><span>support@nexus-hdc.com</span><span>01279 358 400</span><span>www.hd-clinical.com</span></div></footer>
+<script>
+/* ---------- helpers ---------- */
+/* ---------- helpers ---------- */
+const $=(s,e=document)=>e.querySelector(s);
+const $$=(s,e=document)=>[...e.querySelectorAll(s)];
+const IC={
+ home:'<path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/>',
+ chart:'<path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/>',
+ users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c2.5 0 4 1.7 4 5"/>',
+ book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21h15"/>',
+ route:'<circle cx="6" cy="6" r="2"/><circle cx="18" cy="18" r="2"/><path d="M8 6h6a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h6"/>',
+ flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+ ticket:'<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10" stroke-dasharray="2 2"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ ladder:'<path d="M8 3v18M16 3v18M8 8h8M8 13h8M8 18h8"/>',
+ lab:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',
+ loop:'<path d="M20 12a8 8 0 1 1-3-6.2M20 4v5h-5"/>',
+ award:'<circle cx="12" cy="9" r="5"/><path d="M9 13l-2 8 5-3 5 3-2-8"/>',
+ shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ check:'<path d="m5 12 5 5 9-10"/>',
+ clip:'<path d="M21 12l-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"/>'
+};
+const ico=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n]||''}</svg>`;
+const SAVE='nx13485-course-v1';
+let S={done:{},q:{},sc:{},name:'',fin:null,cur:0};
+try{const r=localStorage.getItem(SAVE);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}};
+/* ---------- who is taking the course ---------- */
+const REPORT_TO='lindsay.kuzu@nexus-hdc.com';
+const cap=w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
+const validEmail=e=>/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(e||'');
+const nameFromEmail=e=>String(e||'').split('@')[0].split('+')[0].split(/[._\-\s]+/).filter(x=>x&&!/^\d+$/.test(x)).map(cap).join(' ');
+function urlEmail(){
+ let srcs=[];try{srcs.push(location.search,location.hash,document.referrer.split('?')[1]||'',window.name||'')}catch(e){}
+ for(const t of srcs){const m=/(?:^|[?&#\/])(?:email|e|mail|user|upn|loginhint|login_hint)=([^&#]*)/i.exec(String(t));
+  if(m){let v=m[1];try{v=decodeURIComponent(v)}catch(e){}v=v.replace(/\s/g,'+').trim().toLowerCase();if(validEmail(v))return v}}
+ return null}
+function setIdentity(email,keepProgress){
+ email=email.trim().toLowerCase();
+ if(S.email&&S.email!==email&&!keepProgress){S=Object.assign({done:{},q:{},sc:{},name:'',fin:null,cur:0,rec:null})}
+ S.email=email;S.name=nameFromEmail(email);save();paintWho()}
+function paintWho(){const w=document.getElementById('who');if(w)w.textContent=S.name||''}
+(function(){const u=urlEmail();if(u&&S.email!==u)setIdentity(u)})();
+(async()=>{if(S.email||!window.claude||!claude.use)return;try{const us=await claude.use('user');if(!us)return;const me=await us.me();if(me&&validEmail(me.email)){setIdentity(me.email,true);if(window.show&&document.getElementById('main'))show(S.cur||0,true)}}catch(e){}})();
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const callout=(t,b)=>`<div class="callout"><b class="t">${t}</b><p>${b}</p></div>`;
+
+/* ---------- question banks (module checks) ---------- */
+const QZ={
+ m1:[
+  {q:'Which statement best describes ISO 13485:2016?',o:['A general quality standard for any sector','A QMS standard for organisations that need to show they can consistently provide medical devices that meet customer and regulatory requirements','An information security standard','A software testing standard'],a:1,w:'Clause 1 says exactly that. It is written for the medical device supply chain, and it is built around regulatory requirements and patient safety.'},
+  {q:'Without a certified QMS, what is the direct consequence for Nexus | hdc?',o:['Slower sales cycles','We cannot legally place our devices on the UK or EU market','A higher insurance premium','Nothing, as long as the products work'],a:1,w:'CE and UKCA marking depend on a QMS. EU MDR Article 10(9) requires one, and UK MDR mirrors it. No QMS means no products on the market.'},
+  {q:'Which clause is the “engine room” for a device manufacturer: design control, purchasing, software validation and risk management?',o:['§4 Quality management system','§5 Management responsibility','§7 Product realisation','§8 Measurement and improvement'],a:2,w:'Clause 7 covers product realisation. §4 is the system and records, §5 is leadership, §6 is resources and §8 is audits, CAPA and post-market.'}],
+ m2:[
+  {q:'Solus Endoscopy and Solus Clinical are which class under the EU MDR?',o:['Class I','Class IIa','Class IIb','Class III'],a:2,w:'Both are Class IIb software as a medical device (Rule 11). That means Notified Body assessment in the EU and Approved Body assessment in the UK.'},
+  {q:'ImagePort and PacePort are Class I hardware. What does that change about the QMS?',o:['Nothing, the QMS is still required, but the conformity route is self-declaration','They do not need a QMS','They need a Notified Body audit every year','They are exempt from post-market surveillance'],a:0,w:'Class I devices follow a self-declaration route, but the QMS is still mandatory and we remain responsible for technical documentation and post-market surveillance.'},
+  {q:'A serious incident is any other serious incident (not a death, serious deterioration or public health threat). What is the latest reporting time from when we become aware?',o:['2 calendar days','10 calendar days','15 calendar days','30 calendar days'],a:2,w:'The vigilance clocks are 2, 10 and 15 calendar days. 2 is for a serious public health threat, 10 for death or unanticipated serious deterioration in health, 15 for any other serious incident. Report as soon as possible, not at the deadline.'}],
+ m3:[
+  {q:'Which standard requires risk management throughout the design lifecycle, and is applied in every Nexus | hdc Risk Management File?',o:['ISO 9001:2015','ISO 14971:2019','ISO 27001:2022','IEC 62366-1'],a:1,w:'ISO 13485 §7.1 requires risk management, and ISO 14971 is the standard we use to do it.'},
+  {q:'What is the main difference between ISO 9001 and ISO 13485?',o:['ISO 13485 is shorter','ISO 13485 puts patient safety first and is more prescriptive on regulatory requirements, design control and post-market duties','ISO 9001 is only for software companies','There is no difference'],a:1,w:'ISO 9001 is generic. ISO 13485 makes design controls, a design history file, risk management and post-market activities mandatory.'}],
+ m4:[
+  {q:'How many controlled documents make up the Nexus | hdc QMS, and how are they split?',o:['12 templates only','39: 2 policies, 1 manual, 24 procedures and 12 templates','100 procedures','It varies every month'],a:1,w:'Tier 0 policy documents (2), Tier 1 the Quality Manual (1), Tier 2 procedures (24) and Tier 3 templates and matrices (12).'},
+  {q:'You are working on the design phase of a new release. Which ISO 13485 clause is the main home of that work?',o:['§7.3 Design and development','§8.2.4 Internal audit','§6.3 Infrastructure','§5.6 Management review'],a:0,w:'Design controls, the design history file, the risk management file and usability engineering all sit under §7.3.'}],
+ m5:[
+  {q:'What is a nonconformance at Nexus | hdc?',o:['Only a product that fails a test','The non-fulfilment of any requirement: standard, regulation, procedure, specification or customer commitment','Only something the Notified Body finds','Only a customer complaint'],a:1,w:'The definition is wide on purpose. Product, process, document and regulatory failures are all nonconformances.'},
+  {q:'What is a near-miss?',o:['A complaint that was nearly raised','An unplanned event that did not result in a nonconformance or harm, but could have under slightly different circumstances','A deadline that was a day late','A CAPA that nearly closed on time'],a:1,w:'Near-misses are raised as NCRs of type Near-Miss and are treated with the same urgency, because the risk can be removed before anyone is harmed.'},
+  {q:'Why is not reporting a nonconformance a problem in itself?',o:['It is not, if the issue is minor','It creates a second compliance failure and stops the CAPA system working','Only because the CEO will be annoyed','Only when a customer finds out'],a:1,w:'ISO 13485 §8.3 and §8.5 require nonconformances to be identified, controlled and corrected. An unreported one cannot be investigated, and a pattern of no NCRs is itself a major finding.'}],
+ m6:[
+  {q:'How soon after you identify a nonconformance must you raise the NCR?',o:['Within 5 business days','At the next sprint review','Within the same working day (immediately if safety-related)','Within 48 hours for product, 5 days for process'],a:2,w:'Same working day. For safety-related issues, raise it immediately and tell QRA by phone.'},
+  {q:'You think patient safety might be affected but you are not sure. In Section C of the NCR you:',o:['Select “no” to avoid a false alarm','Select “unsure” and let QRA assess','Leave it blank','Email the CEO first'],a:1,w:'Never understate risk. “Unsure” is a valid answer, and QRA reviews safety-related NCRs within 2 hours.'}],
+ m7:[
+  {q:'A colleague shares a QMS template as a Teams attachment and you need it today. What do you do?',o:['Use it, it was sent today','Check the revision date and use it if recent','Ignore the attachment and open the document from SharePoint by its ID','Ask the colleague to confirm it is the latest'],a:2,w:'An attachment is a snapshot that may already be out of date. Only the SharePoint version marked Approved is controlled.'},
+  {q:'In the ID NHDC-QMS-PROC-NC-001, what does PROC tell you?',o:['It is a process map','It is a Tier 2 procedure (SOP)','It is a product record','It is a proof of concept'],a:1,w:'PROC is the procedure tier code. TMPL is a template, POL a policy and MAN the manual.'}],
+ m8:[
+  {q:'You are unsure whether something is a nonconformance. What is the right action?',o:['Wait until you are certain','Raise an NCR, because an unneeded one is quickly closed and a missed one can be very costly','Ask a colleague to decide','Wait to see if it gets worse'],a:1,w:'The golden rule: if in doubt, raise it.'},
+  {q:'A suspected software defect might affect patient safety. Who do you involve?',o:['Only the CTO','The CTO or function head, and the Head of QRA in parallel, not instead','Only the CEO','Nobody until the defect is confirmed'],a:1,w:'Technical escalation goes to the CTO or function head, and always to the Head of QRA at the same time, because QRA assesses vigilance.'}],
+ m9:[
+  {q:'You fix a problem quietly without raising an NCR. What is wrong with that?',o:['Nothing, the problem is fixed','It removes the chance of root cause analysis and systemic improvement, so you must fix and raise','It breaks the Teams policy','It annoys QRA'],a:1,w:'Fix AND raise. The record is what lets the organisation see patterns and prevent repeats.'},
+  {q:'You have a verbal agreement with a colleague to “keep it informal”. What does the QMS say?',o:['That is fine for minor issues','The QMS has no verbal register. If it is not in SharePoint, it does not exist as a record','It is fine if you follow up by email','Verbal is fine for near-misses'],a:1,w:'Verbal agreements, informal fixes and email confirmations are not QMS records.'}]
+};
+const TOPICS=[{n:'Standards and regulation',m:[1,2,3]},{n:'Our QMS and documents',m:[4,7]},{n:'NCRs and near-misses',m:[5,6,9]},{n:'Roles and escalation',m:[8]}];
+const FINT=[0,0,0,0,0,0, 1,1,1,1,1, 2,2,2,2,2,2, 3,3,3];
+const FIN=[
+ {q:'Which standard governs the quality management system for medical devices at Nexus | hdc?',o:['ISO 9001:2015','ISO 13485:2016','ISO 27001:2022','IEC 62304'],a:1,w:'ISO 13485:2016 is the QMS standard. The others are important, but they work alongside it.'},
+ {q:'Which regulation requires a medical device manufacturer to operate a QMS under Article 10?',o:['EU MDR 2017/745','UK GDPR','The Medical Devices Directive','The EU Cybersecurity Act'],a:0,w:'EU MDR 2017/745 Article 10 requires a QMS. UK MDR 2002 (as amended) mirrors this for Great Britain.'},
+ {q:'A report is needed for a serious incident that involved a patient death. What is the latest reporting time?',o:['24 hours','2 calendar days','10 calendar days','15 calendar days'],a:2,w:'Death or unanticipated serious deterioration in health: 10 calendar days. A serious public health threat is 2 days, and any other serious incident is 15. All run from when we become aware, and we report as soon as possible.'},
+ {q:'Which standard governs the software lifecycle for Solus, which we treat as Class C software?',o:['ISO 14971','IEC 62366-1','IEC 62304','ISO 27001'],a:2,w:'IEC 62304 is the software lifecycle standard. It is built into our development process.'},
+ {q:'How many domains does NHS DTAC have, and what happens if we fail it?',o:['3 domains, restricted procurement','4 domains, conditional approval','5 domains, NHS organisations cannot buy from us','6 domains, annual review'],a:2,w:'DTAC has five domains: clinical safety, data protection, technical security, interoperability, and usability and accessibility. Without it, NHS procurement is closed to us.'},
+ {q:'ImagePort is Class I hardware. Which statement is right?',o:['It is exempt from the QMS','The conformity route is self-declaration, but the QMS and PMS duties still apply','It needs annual Notified Body surveillance','It is outside the UK MDR'],a:1,w:'Class I follows self-declaration (EU Art. 52, UKCA self-declaration). The QMS is mandatory and we own the technical documentation and post-market surveillance.'},
+ {q:'Where does the current, approved version of every QMS document live?',o:['A shared network drive','Email from QRA','SharePoint, marked Approved','Each team’s own folder'],a:2,w:'SharePoint is the one source of truth. Printed copies, saved PDFs and attachments are uncontrolled.'},
+ {q:'You open a document in SharePoint and its status shows “Draft”. What do you do?',o:['Use it, it is probably nearly final','Use it but note the status in your records','Do not use it for live work; contact QRA about when the approved version will be available','Print it so you have a copy'],a:2,w:'A draft has not been reviewed or approved and may be wrong or incomplete.'},
+ {q:'In the document ID NHDC-QMS-TMPL-001, what is TMPL?',o:['A template or form to complete','A temporary file','A training module','A technical manual'],a:0,w:'TMPL is Tier 3: templates, forms and matrices. PROC is a procedure, POL a policy and MAN the Quality Manual.'},
+ {q:'You find a likely wording error in a work instruction. What is the correct action?',o:['Correct it in your local copy and tell your team','Edit the live document yourself','Raise a Change Request (NHDC-QMS-TMPL-001) with the document ID, revision, section and reason','Ignore it, it is minor'],a:2,w:'Controlled documents change only through change management. An informal fix is itself a nonconformance.'},
+ {q:'SharePoint is down and you urgently need a procedure. What do you do?',o:['Use an old PDF from your desktop','Tell your line manager and QRA, and do not proceed unless QRA authorises a temporary alternative in writing','Ask a colleague to read it to you','Work from memory'],a:1,w:'Never improvise. Any temporary alternative needs QRA’s written authorisation.'},
+ {q:'A QA engineer runs half a validation against a protocol saved on their desktop, then learns a newer revision exists. What is the right response?',o:['Finish the run and note the discrepancy','Stop, raise an NCR, retrieve the current protocol from SharePoint and rerun all affected tests','Carry on if the changes look minor','Email QRA and wait before stopping'],a:1,w:'Results from an unapproved version are invalid. It is both a document nonconformance and a near-miss for the validation report.'},
+ {q:'Which of these is a near-miss?',o:['A test fails and the release is blocked','A purchase order for a critical component is caught at sign-off just before it goes to a supplier not on the Approved Supplier List','A customer is unhappy with a price','A document is approved on time'],a:1,w:'Nothing went wrong, but it could have. It is raised as an NCR of type Near-Miss so the check that nearly failed can be improved.'},
+ {q:'Which of these belongs in a good NCR description?',o:['“Quality issue with the software”','The product or document affected with version or lot number, what was observed, and the specific requirement not met','Your opinion of who is to blame','A promise that it will not happen again'],a:1,w:'Be factual and specific, name the requirement, record immediate actions and say whether patient safety may be affected.'},
+ {q:'After you submit an NCR, who reviews and classifies it, and how fast?',o:['The CEO, within a week','The Head of QRA, within 1 business day (2 hours if safety-related)','Your line manager, within 3 days','Nobody until the next audit'],a:1,w:'QRA reviews within 1 business day, or 2 hours for safety-related NCRs, then assigns an Investigation Owner.'},
+ {q:'A clinician emails the commercial team that Solus Endoscopy showed an unexpected warning during a procedure. The team replies that it is a known quirk and closes it. What should have happened?',o:['Nothing further, the clinician was reassured','Log it as a complaint in SharePoint, raise an NCR, and forward it to QRA for vigilance assessment','Add it to the next sprint backlog','Wait for the clinician to follow up'],a:1,w:'All product complaints, including unexpected behaviour, are logged and assessed for vigilance. The commercial team’s own reassurance is not a risk decision.'},
+ {q:'You spot a nonconformance at 10:00. When must the NCR be raised?',o:['Within 5 business days','At the next sprint review','Within the same working day, and immediately if it is safety-related','Only once you have the root cause'],a:2,w:'Same working day. Raise first and investigate second, because you can update an NCR but you cannot undo a missed reporting window.'},
+ {q:'Which is the correct escalation order when you are unsure about a QMS situation?',o:['CEO first, to be safe','You, your line manager, Head of QRA, CTO or function head, then CEO via QRA','Head of QRA, then the CEO, then your manager','Your colleagues, then the CEO'],a:1,w:'Stop at the first person who resolves it. The CEO is reached through the Head of QRA for confirmed serious incidents or major breaches.'},
+ {q:'Which of these is required of every member of staff at Nexus | hdc?',o:['Complete assigned QMS training, report nonconformances and near-misses, and use only current approved documents','Only managers need training','Only QRA reports nonconformances','Only engineers use SharePoint'],a:0,w:'Quality is everyone’s responsibility. These three duties apply to every role.'},
+ {q:'You are assigned a CAPA action due on 30 March. It is 28 March and you have not started. What do you do?',o:['Wait for QRA to chase you','Close it in SharePoint so the date is met','Complete it with evidence and close it before the due date, or tell QRA straight away if you genuinely cannot','Ignore it, the date can move'],a:2,w:'Never close an action without evidence. If the date is at risk, tell QRA immediately. Overdue actions are flagged at Management Review.'}
+];
+
+/* ---------- scenario lab ---------- */
+const SC={
+ s1:{ch:'clip',title:'The old test protocol',sub:'Validation, Solus Clinical',
+  mock:{k:'doc',app:'Desktop file',name:'Validation_Protocol_v2.pdf',meta:'Saved six months ago',body:'Elena is running validation tests for Solus Clinical. She opened this protocol from her desktop and is halfway through. A colleague mentions a new revision was released last month.'},
+  steps:[
+   {q:'What is this?',o:[['Not a problem, the content is probably the same.',0,'You cannot know that. The only way to know is to open the approved version in SharePoint.'],['A nonconformance and a near-miss: an unapproved document version was used and the error could have reached the validation report.',1,'Right. Document nonconformance, and a near-miss for the report.'],['A near-miss only, because the tests have not been signed off.',0,'The tests already run against the wrong version, so there is an actual nonconformance too.'],['Only a training issue for Elena.',0,'Training may follow, but the first step is to record and contain it.']]},
+   {q:'What should Elena do now?',o:[['Finish the run and mention the version in the report.',0,'Results from an unapproved document are invalid. Finishing wastes time and adds risk.'],['Stop, raise an NCR, get the current protocol from SharePoint and rerun all affected tests.',1,'Correct. Stop, record it, use the approved version, repeat the work.'],['Ask QRA whether it matters before stopping.',0,'Stop first. The question can be asked while the NCR is raised.'],['Compare the two versions and keep any results that still apply.',0,'That decision belongs to the investigation, not to the person who ran the tests.']]}]},
+ s2:{ch:'mail',title:'The supplier shortcut',sub:'Purchasing, PacePort prototype',
+  mock:{k:'em',from:'Marcus (Hardware)',to:'Finance',subj:'Urgent capacitor order',body:'Found the part I need on a general electronics site, price is good and it ships today. Can you place the order? They are not on our supplier list but it is only a capacitor.'},
+  steps:[
+   {q:'Finance has the email. What is the issue?',o:[['None, a capacitor is low risk.',0,'Any component that affects a medical device falls under purchasing controls. Size of the part is not the test.'],['A purchasing control failure: the supplier is not on the Approved Supplier List (PROC-PUR-001, ISO 13485 §7.4).',1,'Right. Suppliers are qualified and approved before we buy from them.'],['A problem only if the part later fails.',0,'The control is about prevention. It applies before the part is bought.'],['Only an issue for the PCB.',0,'The rule covers any component affecting a medical device.']]},
+   {q:'What should happen next?',o:[['Place the order and qualify the supplier afterwards.',0,'That reverses the control. Qualify first.'],['Stop the order, raise an NCR, and start supplier qualification if the part is genuinely needed.',1,'Correct. Stop, record, then qualify through the supplier process.'],['Ask Marcus for a datasheet and carry on.',0,'A datasheet does not replace supplier approval.'],['Use a personal card so it is not a company purchase.',0,'That bypasses the control completely.']]}]},
+ s3:{ch:'clip',title:'The informal fix',sub:'Document control',
+  mock:{k:'doc',app:'Work instruction',name:'WI step 4: “open port 8080”',meta:'Approved document in SharePoint',body:'Priya spots that the step should say 8880. She corrects her local copy, tells her team out loud, and moves on.'},
+  steps:[
+   {q:'What went wrong?',o:[['Nothing, she fixed an obvious typo.',0,'Even a clearly correct fix to a controlled document needs a Change Request.'],['An unauthorised change to a controlled document, through the Change Management procedure (PROC-CM-001).',1,'Right. Now her team is working to a version that is not the approved one.'],['Only that she did not email QRA.',0,'Email is not the route either. The route is a Change Request in SharePoint.'],['She should have waited for the next audit.',0,'No, change requests can be raised today.']]},
+   {q:'What should Priya do now?',o:[['Nothing, the team knows.',0,'Verbal agreements are not QMS records.'],['Raise a Change Request in SharePoint and make sure everyone goes back to the approved version until it is approved.',1,'Correct. The approved version stays in force until the change is formally approved.'],['Update the PDF on the shared drive.',0,'That creates a second uncontrolled version.'],['Ask a manager to sign her copy.',0,'A signed local copy is still not the controlled document.']]}]},
+ s4:{ch:'flag',title:'The missed complaint',sub:'Commercial, Solus Endoscopy',
+  mock:{k:'em',from:'Clinician, NHS Trust',to:'Commercial team',subj:'Unexpected warning during a procedure',body:'During a procedure yesterday Solus Endoscopy showed a warning message we have not seen before. Is something wrong?'},
+  steps:[
+   {q:'The team replies that it is a known display quirk and treats it as closed. What is the problem?',o:[['None, they answered the question.',0,'Unexpected behaviour during a procedure is a complaint and a possible vigilance trigger. Commercial cannot close it.'],['A nonconformance and a possible vigilance trigger: it must be logged as a complaint and assessed by QRA.',1,'Right (PROC-FBK-001 and PROC-VIG-001).'],['Only a customer-service problem.',0,'It is a regulatory and patient-safety issue first.'],['A matter for the Trust to raise.',0,'We are the manufacturer. The duty is ours.']]},
+   {q:'What now?',o:[['Wait to see whether the clinician writes again.',0,'The clock runs from when we became aware.'],['Raise an NCR immediately, log the complaint in SharePoint and forward it to QRA for vigilance assessment.',1,'Correct. QRA decides on reportability and the 2, 10 and 15 day clocks.'],['Add it to the backlog.',0,'That skips the safety assessment.'],['Ask the clinician to send a screenshot first.',0,'Log first, gather detail alongside. Patient data must not be requested or forwarded.']]}]},
+ s5:{ch:'flag',title:'The deployment that was stopped',sub:'Release, near-miss',
+  mock:{k:'chat',lines:[['Developer','Wait, this critical fix has not been through staging.'],['Developer','Stopping the deploy now.'],['Colleague','Good catch. Let us just run it through staging and move on.']]},
+  steps:[
+   {q:'The deploy was stopped in time. Is there anything to raise?',o:[['No, nothing reached production.',0,'Near-misses matter as much as failures, because the risk can be removed before harm.'],['Yes, raise a near-miss NCR: an untested build almost reached production in a Class C product.',1,'Correct. The question the NCR asks is how an untested build got that far.'],['Only if it happens a second time.',0,'The second time may be the real failure.'],['Mention it in standup.',0,'A verbal mention is not a record.']]},
+   {q:'Why does the record matter?',o:[['It shows who to blame.',0,'We do not penalise people for finding problems. We penalise hiding them.'],['It lets CAPA find the process gap and fix it for everyone.',1,'Right. A near-miss is data about a weak point in the system.'],['Auditors like paperwork.',0,'The Notified Body wants evidence the system works. Reporting is that evidence.'],['It is optional if the fix is done.',0,'Fix and raise.']]}]},
+ s6:{ch:'flag',title:'Logged, but not forwarded',sub:'Complaint to vigilance, IntelliPort',
+  mock:{k:'chat',lines:[['Support','Customer says the IntelliPort lost its connection twice during a list.'],['Support','Logged in the feedback system.'],['Colleague','Great, done.']]},
+  steps:[
+   {q:'What is missing?',o:[['Nothing, it is logged.',0,'A product complaint must also be passed to QRA for vigilance assessment.'],['The complaint was not forwarded to QRA, so nobody has assessed whether it is reportable.',1,'Right. If the reporting window closes unnoticed, it is a serious regulatory breach.'],['A reply to the customer.',0,'A reply matters, but the missing step is the assessment.'],['A software ticket.',0,'Engineering tickets do not replace the vigilance assessment.']]},
+   {q:'How does this get raised?',o:[['As a near-miss or nonconformance NCR, and forward the complaint to QRA at once.',1,'Correct. The clock runs from awareness, so QRA must see it today.'],['Wait to see whether QRA notices.',0,'QRA catching it is luck, not a control.'],['Close it, the customer has not asked again.',0,'No.'],['Email the CEO.',0,'The route is the NCR and QRA, who involve the CEO if needed.']]}]}
+};
+(function(){
+ const rot=(a,n)=>{const k=n%a.length;return a.slice(k).concat(a.slice(0,k))};
+ let n=0;for(const k in SC)SC[k].steps.forEach(st=>{st.o=rot(st.o,(n++*2+1))});
+})();
+
+/* ---------- tab content ---------- */
+const TABS={
+ reg:[
+  {t:'EU MDR 2017/745',h:`<div class="two"><div><h4>What it requires</h4><ul class="t"><li><b>Art. 10</b>: a QMS covering design, production and post-market.</li><li><b>Art. 52</b>: Class IIb needs a Notified Body to assess the QMS (Annex IX) and technical documentation (Annex II).</li><li><b>Art. 83 to 86</b>: post-market surveillance, a PSUR for Class IIb, and PMCF.</li><li><b>Art. 87 to 92</b>: vigilance. Serious incidents reported in 2, 10 or 15 calendar days.</li><li><b>Annex I</b>: general safety and performance requirements, all addressed through the QMS.</li><li><b>EUDAMED</b>: registration before placing on the market.</li></ul></div><div class="callout"><b class="t">If it goes wrong</b><p>If we fail EU MDR, our CE mark lapses and we cannot place products on the EU/EEA market.</p></div></div>`},
+  {t:'UK MDR and MHRA',h:`<div class="two"><div><h4>Great Britain</h4><ul class="t"><li>UKCA marking is required for all devices on the GB market.</li><li>The UK MDR 2002 (as amended) mirrors the EU structure: same classes, same QMS duties.</li><li>Class IIb needs a UK Approved Body. Class I is UKCA self-declaration, and the QMS is still mandatory.</li><li>Manufacturer registration with the MHRA must be kept current, with no lapse.</li><li>The UK may diverge from the EU, so monitoring changes is a QMS obligation.</li></ul></div><div><h4>The MHRA</h4><ul class="t"><li>The UK competent authority for medical devices.</li><li>Receives our vigilance reports: serious incidents and field safety corrective actions.</li><li>Can inspect our QMS and technical documentation without notice.</li><li>Can suspend the UKCA mark, order recalls and prosecute.</li></ul></div></div>`},
+  {t:'NHS DTAC',h:`<p>DTAC is a prerequisite for NHS procurement. Without it, we cannot be bought by NHS organisations, whatever our CE or UKCA status.</p><div class="grid">${[['1. Clinical safety','DCB0129 as manufacturer, a Clinical Safety Officer, a Clinical Safety Case Report per product, and a hazard log tied to the ISO 14971 risk file.'],['2. Data protection','UK GDPR, data processing agreements for NHS contracts, a DPIA, the annual DSP Toolkit, and privacy by design.'],['3. Technical security','Cyber Essentials Plus, annual penetration testing, CVSS-based vulnerability management and a software bill of materials per product.'],['4. Interoperability','HL7 FHIR R4, SNOMED CT, DICOM for imaging products.'],['5. Usability and accessibility','WCAG 2.1 AA, accessibility audits per major release, and a summative usability evaluation under IEC 62366-1.']].map(x=>`<div class="card"><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}</div>`}
+ ],
+ std:[
+  {t:'ISO 9001:2015',h:`<p><b>General QMS foundation.</b> Harmonised in structure with ISO 13485. ISO 13485 is more prescriptive on regulatory requirements and adds medical device clauses such as design control and the software lifecycle.</p>`},
+  {t:'ISO 27001:2022',h:`<p><b>Information security.</b> Critical for our cloud-hosted software. We use its controls to meet the DTAC technical security domain and MDCG 2019-16 cybersecurity guidance for connected devices.</p>`},
+  {t:'ISO 14971:2019',h:`<p><b>Risk management.</b> Mandatory for every device. ISO 13485 §7.1 requires risk management through the design lifecycle, and every Nexus | hdc product has a Risk Management File with hazard analysis and acceptability criteria.</p>`},
+  {t:'IEC 62304',h:`<p><b>Software lifecycle.</b> Solus is treated as Class C, and IntelliPort embedded software as Class B. It is built into our Agile process: planning, requirements, architecture, verification, SOUP management, release.</p>`},
+  {t:'IEC 62366-1',h:`<p><b>Usability engineering.</b> Formative and summative usability evaluations, and WCAG 2.1 AA accessibility for NHS DTAC.</p>`}
+ ],
+ nc:[
+  {t:'Product',h:`<p>A product, hardware or software, that does not meet its specification, acceptance criteria or intended performance.</p><ul class="t"><li>ImagePort fails an EMC test.</li><li>A Solus Endoscopy algorithm gives an incorrect output in validation.</li></ul>`},
+  {t:'Process',h:`<p>A process that was not followed as documented.</p><ul class="t"><li>Code merged without peer-review sign-off.</li><li>A CAPA closed without confirming effectiveness.</li><li>A supplier used without being on the Approved Supplier List.</li></ul>`},
+  {t:'Document',h:`<p>A controlled document used in the wrong version, used before approval, or containing errors.</p><ul class="t"><li>Using a saved PDF instead of the live SharePoint version.</li><li>Signing a form before it was approved.</li></ul>`},
+  {t:'Regulatory',h:`<p>A failure to meet a regulatory or legal requirement.</p><ul class="t"><li>A serious incident not reported within the statutory time.</li><li>A product change made without the required Notified Body notification.</li><li>EUDAMED registration lapsed.</li></ul>`},
+  {t:'Near-miss',h:`<p>An unplanned event that did not cause a nonconformance or harm, but could have. Raised as an NCR of type <b>Near-Miss</b>.</p><ul class="t"><li>A critical bug fix nearly deployed untested.</li><li>A test run against an old protocol, noticed mid-test.</li><li>A purchase order nearly sent to a non-approved supplier.</li><li>A complaint logged but nearly not forwarded to QRA.</li></ul>`}
+ ],
+ good:[
+  {t:'Good description',h:`<ul class="t"><li>Product, process or document affected, with version or lot number.</li><li>Exact date and time you found it.</li><li>What you saw, factually and specifically.</li><li>The specific requirement not met: procedure, standard or specification.</li><li>Who else was present or affected.</li><li>Immediate actions already taken, such as stopping use or quarantining a part.</li><li>Whether you believe patient safety may be affected.</li></ul>`},
+  {t:'Poor description',h:`<div class="scroll"><table><tr><th>Poor</th><th>Why it fails</th></tr><tr><td>“Quality issue with the software”</td><td>Which software? Which aspect? Which requirement?</td></tr><tr><td>“Something went wrong during testing”</td><td>What failed? Which test? Result against expected?</td></tr><tr><td>“Used the wrong form”</td><td>Which form and version? Was anything done with it?</td></tr><tr><td>“Customer complained”</td><td>About what, which product, when, and what did they say?</td></tr><tr><td>“Procedure not followed”</td><td>Which procedure, which step, by whom, and why?</td></tr></table></div>`}
+ ],
+ doc:[
+  {t:'Not found',h:`<p>Do not use a copy from anywhere else. Contact QRA and describe the document you need. QRA confirms the right ID, or confirms it does not exist and starts creating it.</p>`},
+  {t:'Draft status',h:`<p>Do not use a Draft for live work. It has not been reviewed or approved and may contain errors or unfinished sections. Ask QRA when the approved version will be available.</p>`},
+  {t:'Looks wrong',h:`<p>Do not edit it yourself. Raise a Change Request (NHDC-QMS-TMPL-001) giving the document ID, revision, the section and why you think it is wrong.</p>`},
+  {t:'Two versions',h:`<p>Use the SharePoint version and treat the other as invalid. Raise an NCR for document control failure, because an alternate copy in another place is itself a nonconformance.</p>`},
+  {t:'SharePoint is down',h:`<p>Tell your line manager and QRA at once. Do not carry on with work that needs the document unless QRA explicitly authorises a temporary alternative, and get that in writing.</p>`}
+ ],
+ sp:[
+  {t:'Documents',h:`<p>All approved procedures, templates, policies and the Quality Manual. Always the current version, searchable by ID or keyword. Browse by Tier then Function.</p>`},
+  {t:'Events',h:`<p>Where you raise NCRs, CAPAs and feedback items. Every NCR starts here: New Event, then Nonconformance Report. Your own assigned items are under My Actions.</p>`},
+  {t:'Training',h:`<p>Your assignments and completion records. Shows what is due, overdue or complete. Line managers can see their team.</p>`},
+  {t:'Audit',h:`<p>Internal audit plans, checklists and reports. Audit actions are linked to CAPAs and tracked to closure.</p>`},
+  {t:'Suppliers',h:`<p>The Approved Supplier List, supplier qualification records, and supplier NCRs raised against external parties.</p>`},
+  {t:'Search',h:`<p>Global search across modules. Enter a document ID, event number or keyword, then filter by module, date or status.</p>`}
+ ]
+};
+
+/* ---------- sorter data ---------- */
+const SORT={
+ nc:{p:'Pick the type of NCR for each event.',L:{P:'Product',R:'Process',D:'Document',G:'Regulatory',N:'Near-miss'},items:[
+  ['ImagePort fails an EMC test','P','The product does not meet its specification.'],
+  ['A code change is merged without peer-review sign-off','R','A defined process step was skipped.'],
+  ['A test is run from a PDF saved on a desktop, and a newer revision exists','D','A controlled document was used in the wrong version.'],
+  ['A serious incident is reported to the MHRA after the statutory deadline','G','A regulatory timeline was missed.'],
+  ['A release is stopped just before it reaches production untested','N','Nothing went wrong, but it nearly did.'],
+  ['A CAPA is closed without an effectiveness check','R','The CAPA process requires effectiveness to be verified.'],
+  ['A supplier delivers capacitors that do not match the purchase order','P','The goods do not meet the specification.'],
+  ['EUDAMED registration lapses','G','A registration obligation was not met.'],
+  ['A purchase order for a critical part is caught before it reaches a non-approved supplier','N','Caught in time, so a near-miss.']]},
+ src:{p:'Can you use it for QMS work?',L:{Y:'Use it',N:'Never'},items:[
+  ['The document in SharePoint, status Approved','Y','The one controlled source.'],
+  ['A PDF saved on your desktop last month','N','It may be out of date. Retrieve it from SharePoint.'],
+  ['A template attached to a Teams message sent today','N','Even today’s attachment is a snapshot. Go to SharePoint.'],
+  ['A printed copy handed out this morning','N','Printed copies are uncontrolled the moment they are printed.'],
+  ['A SharePoint document with status Draft','N','Not reviewed or approved.'],
+  ['A SharePoint link you send to a new colleague','Y','Share the link, never a copy. They open the live version.']]},
+ esc:{p:'Who is the right first stop?',L:{Y:'You',M:'Manager',Q:'QRA',T:'CTO',C:'CEO'},items:[
+  ['Which revision of a procedure is current','Y','Check the procedure itself, then SharePoint search.'],
+  ['How a procedure applies to your own task','M','Your line manager helps interpret it for your role.'],
+  ['You think something may be a nonconformance','Q','Raise the NCR yourself, and QRA is the primary QMS escalation point.'],
+  ['A software defect that may affect patient safety','T','Engineering escalation goes to the CTO, and to QRA in parallel, not instead.'],
+  ['A confirmed serious incident','Q','You go through the Head of QRA, who involves the CEO. You do not contact the CEO directly.']]}
+};
+
+/* ---------- competency matrix (TMPL-005 Appendix A) ---------- */
+const ROLES=['CEO','Head of QRA (PRRC)','CTO','Head of Clinical Affairs','Software Engineer','QA Engineer','RA Specialist','Commercial Director'];
+const MATRIX=[["TRN-001","QMS Induction","11111111"],["TRN-002","ISO 13485:2016 Overview","11111110"],["TRN-003","EU MDR / UK MDR Awareness","11010111"],["TRN-004","GDPR / UK GDPR and Data Protection","11111111"],["TRN-005","Cybersecurity Awareness","11111111"],["TRN-006","ISO 14971:2019 Risk Management","01111110"],["TRN-007","IEC 62304 Software Lifecycle","01101100"],["TRN-008","IEC 62366-1 Usability Engineering","01111000"],["TRN-009","NHS DTAC Requirements","01110111"],["TRN-010","DCB0129 Clinical Safety (Manufacturer)","01010010"],["TRN-011","GCP Good Clinical Practice","01010010"],["TRN-012","CAPA Management","01111110"],["TRN-013","Design and Development Controls","01101000"],["TRN-014","Post-Market Surveillance and Vigilance","01010010"],["TRN-015","Supplier Management","01100100"],["TRN-016","Internal Audit (Auditor Training)","01000100"],["TRN-017","Document and Record Control","01111111"],["TRN-018","Software Validation","00101100"]];
+const ROLEDOC=['Quality policy ownership, Management Review chair, quality objectives approval, Class A change authorisation. (POL-001, PROC-MR-001, PROC-CM-001)','Day-to-day QMS management, audit programme, CAPA oversight, regulatory submissions, vigilance and DTAC. QMS manager across all procedures.','IEC 62304 software lifecycle, design controls, validation, cybersecurity and software classification. (PROC-ISD-001, PROC-VAL-001, PROC-SW-001)','Clinical evaluation, PMCF, usability engineering and the DCB0129 clinical safety officer role. (PROC-DD-001, PROC-UE-001, PROC-PMS-001)','Code reviews to the definition of done, unit testing, SOUP management, anomaly reporting and traceability in Jira. (PROC-ISD-001, PROC-SW-001)','Test protocol execution, validation reports, regression testing and raising NCRs. (PROC-VAL-001, PROC-NC-001)','Works under the Head of QRA across the regulatory procedures. Your individual training record lists your assigned modules.','Customer requirements capture, contract review, DTAC evidence submission and complaint receipt. (PROC-CUS-001, PROC-FBK-001)'];
+
+function certSVG(name,score,date){
+ const nm=(name||'Your name').replace(/[<>&"]/g,'');
+ const fs=Math.round(Math.min(42,430/(Math.max(nm.length,1)*0.6)));
+ const F='font-family="Arial,Helvetica,sans-serif"';
+ const P=['has successfully completed ISO 13485 in Practice, Nexus | hdc','training in ISO 13485:2016, reporting nonconformances and near-misses,','document control and your role in the quality management system.','Assessment score '+score+' out of 20.'];
+ return `<svg viewBox="0 0 800 566" role="img" aria-label="Certificate of completion, Nexus | hdc"><rect width="800" height="566" fill="#1F2336"/>
+<rect width="250" height="566" fill="#B80F2E"/><polygon points="250,0 250,566 215,566" fill="#9d0c26"/>
+<circle cx="125" cy="215" r="88" fill="#fff"/><circle cx="125" cy="215" r="74" fill="none" stroke="#B80F2E" stroke-width="3"/>
+<text x="125" y="232" text-anchor="middle" ${F} font-size="64" font-weight="700" fill="#1F2336">${score}</text><text x="125" y="258" text-anchor="middle" ${F} font-size="15" fill="#5A6479">out of 20</text>
+<text x="125" y="345" text-anchor="middle" ${F} font-size="17" font-weight="700" letter-spacing="3" fill="#fff">PASSED</text><text x="125" y="368" text-anchor="middle" ${F} font-size="12" fill="#fff" opacity=".85">Pass mark 16</text>
+<text x="125" y="512" text-anchor="middle" ${F} font-size="12" fill="#fff" opacity=".85">${date}</text>
+<text x="300" y="70" ${F} font-size="26" font-weight="700" fill="#fff">Nexus <tspan fill="#B80F2E">|</tspan> hdc<tspan font-size="14" font-weight="400" fill="#94A3B8" dx="5">UK Ltd</tspan></text>
+<text x="300" y="150" ${F} font-size="14" font-weight="700" letter-spacing="5" fill="#94A3B8">STAFF TRAINING PROGRAMME</text>
+<text x="300" y="196" ${F} font-size="37" font-weight="700" fill="#fff">Certificate of Completion</text>
+<text x="300" y="246" ${F} font-size="15" fill="#94A3B8">This is to certify that</text>
+<text x="300" y="302" ${F} font-size="${fs}" font-weight="700" fill="#fff">${nm}</text>
+<line x1="300" y1="318" x2="740" y2="318" stroke="#B80F2E" stroke-width="3"/>
+${P.map((l,i)=>`<text x="300" y="${350+i*22}" ${F} font-size="13" ${i===3?'font-weight="700"':''} fill="#E2E8F0">${l}</text>`).join('')}
+<line x1="300" y1="486" x2="500" y2="486" stroke="#94A3B8" stroke-width=".9"/><line x1="540" y1="486" x2="740" y2="486" stroke="#94A3B8" stroke-width=".9"/>
+<text x="400" y="506" text-anchor="middle" ${F} font-size="15" font-weight="700" fill="#fff">Lindsay Kuzu</text><text x="400" y="522" text-anchor="middle" ${F} font-size="11" fill="#94A3B8">QMS Process Owner</text>
+<text x="640" y="506" text-anchor="middle" ${F} font-size="15" font-weight="700" fill="#fff">Mark Coull</text><text x="640" y="522" text-anchor="middle" ${F} font-size="11" fill="#94A3B8">Chief Executive Officer</text>
+<text x="525" y="552" text-anchor="middle" ${F} font-size="10" fill="#94A3B8">support@nexus-hdc.com  ·  01279 358 400  ·  www.hd-clinical.com</text></svg>`}
+
+const COMP={};
+COMP.quiz=(el,key)=>{
+ const qs=QZ[key];
+ const draw=()=>{
+  el.innerHTML=qs.map((x,qi)=>{
+   const st=S.q[key+qi]||{w:[],ok:false};
+   return `<div class="q"><div class="qt">${qi+1}. ${x.q}</div>`+x.o.map((o,oi)=>`<button class="opt ${st.ok&&oi===x.a?'ok':''} ${st.w.includes(oi)?'no':''}" data-q="${qi}" data-o="${oi}" ${st.ok||st.w.includes(oi)?'disabled':''}>${o}</button>`).join('')+
+   (st.ok?`<div class="fb ok"><b>Correct.</b> ${x.w}</div>`:st.w.length?`<div class="fb no">Not quite. Have another go.</div>`:'')+`</div>`}).join('');
+  const all=qs.every((x,qi)=>(S.q[key+qi]||{}).ok);
+  if(all&&!S.done[key]){S.done[key]=true;save();nav()}
+  el.insertAdjacentHTML('beforeend',all?`<p class="pill ok">Module check complete</p>`:'');
+ };
+ el.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const qi=+b.dataset.q,oi=+b.dataset.o,k=key+qi;const st=S.q[k]||(S.q[k]={w:[],ok:false});
+  if(oi===qs[qi].a)st.ok=true;else st.w.push(oi);save();draw()};
+ draw();
+};
+COMP.tabs=(el,key)=>{
+ const T=TABS[key];
+ el.innerHTML=`<div class="tabs" role="tablist">${T.map((t,i)=>`<button role="tab" aria-selected="${i==0}" data-i="${i}">${t.t}</button>`).join('')}</div>`+T.map((t,i)=>`<div class="panel" role="tabpanel" data-p="${i}" ${i?'hidden':''}>${t.h}</div>`).join('');
+ el.onclick=e=>{const b=e.target.closest('[role=tab]');if(!b)return;$$('[role=tab]',el).forEach(x=>x.setAttribute('aria-selected',x===b));$$('[data-p]',el).forEach(p=>p.hidden=p.dataset.p!==b.dataset.i)};
+};
+COMP.lab=el=>{
+ let cur=null,step=0,first={};
+ const list=()=>{el.innerHTML=`<div class="slist">`+Object.entries(SC).map(([id,s])=>{const r=S.sc[id];return `<button class="sbtn" data-id="${id}"><span class="ic">${ico(s.ch)}</span><span><b>${s.title}</b><small>${s.sub}${r?` &middot; ${r.s}/${r.t} first time`:''}</small>${r?'<br><span class="pill ok">Played</span>':''}</span></button>`}).join('')+`</div>`};
+ const play=()=>{
+  const s=SC[cur],st=s.steps[step];const tries=first[step]||(first[step]={w:[],ok:false});
+  el.innerHTML=`<button class="btn ghost" data-back>&larr; All scenarios</button><div class="sec"><h3>${s.title}</h3><span class="pill">${s.sub}</span></div>${mockHtml(s.mock)}
+  <div class="q"><div class="qt">Step ${step+1} of ${s.steps.length}: ${st.q}</div>`+st.o.map((o,i)=>`<button class="opt ${tries.ok&&o[1]?'ok':''} ${tries.w.includes(i)?'no':''}" data-o="${i}" ${tries.ok||tries.w.includes(i)?'disabled':''}>${o[0]}</button>`).join('')+
+  tries.w.map(i=>`<div class="fb no">${st.o[i][2]}</div>`).join('')+(tries.ok?`<div class="fb ok">${st.o.find(o=>o[1])[2]}</div><div style="margin-top:10px"><button class="btn red" data-next>${step<s.steps.length-1?'Next step':'Finish scenario'}</button></div>`:'')+`</div>`;
+ };
+ const end=()=>{const s=SC[cur];const got=s.steps.filter((_,i)=>first[i].w.length===0).length;S.sc[cur]={s:got,t:s.steps.length};
+  if(Object.keys(SC).every(k=>S.sc[k])&&!S.done.m10){S.done.m10=true;nav()}save();
+  el.innerHTML=`<div class="panel"><h3>${s.title}: complete</h3><p>You got ${got} of ${s.steps.length} steps right first time.</p><button class="btn" data-back>Back to all scenarios</button></div>`};
+ el.onclick=e=>{
+  if(e.target.closest('[data-back]')){cur=null;list();return}
+  const sb=e.target.closest('.sbtn');if(sb){cur=sb.dataset.id;step=0;first={};play();el.scrollIntoView({block:'start'});return}
+  const ob=e.target.closest('.opt');if(ob&&cur){const i=+ob.dataset.o,t=first[step]||(first[step]={w:[],ok:false});if(SC[cur].steps[step].o[i][1])t.ok=true;else t.w.push(i);play();return}
+  if(e.target.closest('[data-next]')){if(step<SC[cur].steps.length-1){step++;play()}else end()}};
+ list();
+};
+COMP.who=(el,done)=>{
+ const first=(S.name||'').split(' ')[0];
+ if(S.email){el.innerHTML=`<div class="idp"><div><h3>Welcome, ${first||'colleague'}</h3><p>Taking this course as <b>${S.email.replace(/[<>&"]/g,'')}</b>. Your certificate will carry your name.</p></div><button class="btn ghost" id="nu">Not you?</button></div>`;
+  $('#nu',el).onclick=function(){if(!this.dataset.s){this.dataset.s=1;this.textContent='Click again to clear progress';return}S={done:{},q:{},sc:{},name:'',fin:null,cur:S.cur,rec:null};save();paintWho();show(S.cur||0,true)};}
+ else{el.innerHTML=`<div class="idp"><div><h3>Who is taking this course?</h3><p>Enter your work email. Your name is taken from it and printed on your certificate.</p></div><form id="f" style="display:flex;gap:8px;flex-wrap:wrap"><input id="em" type="email" required placeholder="first.last@company.com" autocomplete="email" aria-label="Work email"><button class="btn red" type="submit">Continue</button></form></div><p id="er" style="color:var(--red);margin:-6px 0 12px;display:none">Please enter a valid email address.</p>`;
+  $('#f',el).onsubmit=e=>{e.preventDefault();const v=$('#em',el).value.trim();if(!validEmail(v)){$('#er',el).style.display='block';return}setIdentity(v);if(done)done();else show(S.cur||0,true)}}
+};
+const RT=()=>!!(window.claude&&claude.use);
+async function recordCompletion(){
+ if(S.rec&&S.rec.score===S.fin.score&&S.rec.date===S.fin.date)return S.rec.ok;
+ let ok=false;
+ try{if(window.claude&&claude.use){const db=await claude.use('db'),us=await claude.use('user');if(db&&us){const id=await us.id();if(id){await db.doc('completions13485/'+id).set({email:S.email||'',name:S.name||'',score:S.fin.score,date:S.fin.date,at:new Date().toISOString(),course:'ISO 13485 in Practice'});ok=true}}}}catch(e){ok=false}
+ S.rec={ok,score:S.fin.score,date:S.fin.date};save();return ok}
+function mailLink(){const nm=S.name||'',sub='ISO 13485 in Practice completed: '+nm,body=['ISO 13485 in Practice completed.','','Name: '+nm,'Email: '+(S.email||''),'Score: '+S.fin.score+' out of 20 (pass mark 16)','Date: '+S.fin.date,'','My certificate image is attached.'].join('\n');
+ return 'mailto:'+REPORT_TO+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}
+async function certPNG(){const svg=certSVG(S.name,S.fin.score,S.fin.date).replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1132" ',1);
+ const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await new Promise((r,j)=>{img.onload=r;img.onerror=j});
+ const c=document.createElement('canvas');c.width=1600;c.height=1132;c.getContext('2d').drawImage(img,0,0);
+ return await new Promise(r=>c.toBlob(r,'image/png'))}
+COMP.fin=el=>{
+ let qs=[],i=0,ans=[],stage=S.fin?'cert':'intro';
+ const draw=()=>{
+  if(!S.email){COMP.who(el,()=>draw());return}
+  if(stage==='intro'){el.innerHTML=`<div class="panel"><h3>20 questions, pass mark 16</h3><p>The questions cover the whole course: standards and regulation, our QMS and documents, NCRs and near-misses, and roles and escalation. Options are shuffled each attempt. You can retake as often as you like.</p>${S.fin?`<p class="pill ok">Already passed: ${S.fin.score}/20 on ${S.fin.date}</p>`:''}<button class="btn red" id="go">${S.fin?'Retake':'Start assessment'}</button> ${S.fin?'<button class="btn ghost" id="cv">View certificate</button>':''}</div>`;
+   $('#go',el).onclick=()=>{qs=shuffle(FIN).map(q=>{const idx=shuffle(q.o.map((_,k)=>k));return{q:q.q,o:idx.map(k=>q.o[k]),a:idx.indexOf(q.a),w:q.w,t:FINT[FIN.indexOf(q)]}});i=0;ans=[];stage='q';draw()};
+   const cv=$('#cv',el);if(cv)cv.onclick=()=>{stage='cert';draw()};}
+  else if(stage==='q'){const q=qs[i],a=ans[i];
+   el.innerHTML=`<div class="q"><div class="qt">Question ${i+1} of ${qs.length}<br>${q.q}</div>${q.o.map((o,k)=>`<button class="opt ${a!=null&&k===q.a?'ok':''} ${a===k&&k!==q.a?'no':''}" data-k="${k}" ${a!=null?'disabled':''}>${o}</button>`).join('')}${a!=null?`<div class="fb ${a===q.a?'ok':'no'}"><b>${a===q.a?'Correct.':'Not this time.'}</b> ${q.w}</div><div style="margin-top:10px"><button class="btn red" id="nx">${i<qs.length-1?'Next':'See result'}</button></div>`:''}</div>`;
+   el.onclick=e=>{const b=e.target.closest('.opt');if(b&&ans[i]==null){ans[i]=+b.dataset.k;draw()}};
+   const nx=$('#nx',el);if(nx)nx.onclick=()=>{if(i<qs.length-1){i++;draw()}else{stage='res';draw()}}}
+  else if(stage==='res'){const sc=ans.filter((a,k)=>a===qs[k].a).length;const pass=sc>=16;
+   if(pass){S.fin={score:sc,date:new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})};S.done.m11=true;save();nav()}
+   const R=82,C=2*Math.PI*R,col=pass?'#17744A':'#B80F2E',ang=(16/20)*2*Math.PI-Math.PI/2;
+   const tx=100+(R+13)*Math.cos(ang),ty=100+(R+13)*Math.sin(ang),tx2=100+(R-13)*Math.cos(ang),ty2=100+(R-13)*Math.sin(ang);
+   const ring=`<svg class="rg" viewBox="0 0 200 200" role="img" aria-label="Score ${sc} out of 20, pass mark 16"><circle cx="100" cy="100" r="${R}" fill="none" stroke="#EBF0F5" stroke-width="18"/><circle cx="100" cy="100" r="${R}" fill="none" stroke="${col}" stroke-width="18" stroke-linecap="round" stroke-dasharray="${(sc/20*C).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 100 100)"/><line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${tx2.toFixed(1)}" y2="${ty2.toFixed(1)}" stroke="#1F2336" stroke-width="3"/><text x="100" y="108" text-anchor="middle" font-family="Arial" font-size="46" font-weight="700" fill="#1F2336">${sc}</text><text x="100" y="132" text-anchor="middle" font-family="Arial" font-size="15" fill="#5A6479">out of 20</text></svg>`;
+   const tc=TOPICS.map((t,ti)=>{const idx=qs.map((q,k)=>q.t===ti?k:-1).filter(k=>k>=0);const ok=idx.filter(k=>ans[k]===qs[k].a).length;return{t,ti,ok,n:idx.length,p:ok/idx.length}});
+   const weak=tc.filter(x=>x.p<.75).sort((x,y)=>x.p-y.p);
+   const miss=qs.map((q,k)=>({q,k})).filter(x=>ans[x.k]!==x.q.a);
+   el.innerHTML=`<div class="panel"><div class="ring">${ring}<div><span class="pill ${pass?'ok':'r'}">${pass?'Passed':'Not yet'}</span><h3 style="margin:8px 0 6px">${pass?'Well done: '+sc+' of 20':'You scored '+sc+' of 20'}</h3><p>${pass?'You passed the pass mark of 16. Add your name next to complete your certificate.':`You need 16 to pass, so you are ${16-sc} answer${16-sc===1?'':'s'} short. Look at where the marks went, revisit those modules, then try again. The questions and options are shuffled each time.`}</p><button class="btn red" id="nxt">${pass?'Go to certificate':'Try again'}</button></div></div></div>
+   <div class="inf"><h4>Where your marks went</h4>${tc.map(x=>`<div class="tp"><span>${x.t.n}</span><div class="t"><b style="width:${x.p*100}%;background:${x.p>=.75?'#17744A':x.p>=.5?'#8F5500':'#B80F2E'}"></b></div><span>${x.ok}/${x.n}</span></div>`).join('')}
+   ${!pass&&weak.length?`<h4 style="margin-top:14px">Revisit these modules</h4><div class="rv">${weak.flatMap(x=>x.t.m.map(m=>`<button data-rv="${m}">${m}. ${MODS[m].t}</button>`)).filter((v,i,a)=>a.indexOf(v)===i).join('')}</div>`:''}</div>
+   ${miss.length?`<details class="inf"><summary style="cursor:pointer;font-weight:700">Review the ${miss.length} you missed</summary>${miss.map(x=>`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px"><p style="margin:0 0 6px"><b>${x.k+1}. ${x.q.q}</b></p><p style="margin:0 0 4px;color:var(--red)">Your answer: ${ans[x.k]!=null?x.q.o[ans[x.k]]:'none'}</p><p style="margin:0 0 4px;color:var(--ok)">Correct answer: ${x.q.o[x.q.a]}</p><p style="margin:0;color:var(--muted)">${x.q.w}</p></div>`).join('')}</details>`:''}`;
+   $('#nxt',el).onclick=()=>{stage=pass?'cert':'intro';draw()};
+   $$('[data-rv]',el).forEach(b=>b.onclick=()=>show(+b.dataset.rv))}
+  else{el.innerHTML=`<div class="certwrap" id="cw">${certSVG(S.name,S.fin.score,S.fin.date)}</div>
+<div class="panel act" style="margin-top:14px"><h3>Send your certificate to the Compliance team</h3>
+${RT()?`<div class="stp"><span class="c">1</span><div><b>Result recorded</b> <span class="pill" id="rec">Recording...</span></div></div>`:''}
+<div class="stp"><span class="c">${RT()?2:1}</span><div><button class="btn ghost" id="sv">Save certificate image</button> <span id="svm" style="font-size:.88rem;color:var(--muted)"></span></div></div>
+<div class="stp"><span class="c">${RT()?3:2}</span><div><button class="btn red" id="em">Email it to the Compliance team</button><p style="font-size:.88rem;color:var(--muted);margin:6px 0 0">Sending to <b>${REPORT_TO}</b> <button class="btn ghost" id="cpa" style="padding:3px 10px">Copy address</button> <span id="cpm" style="font-size:.85rem"></span>. If your email app does not open, copy the address and attach the saved image.</p></div></div></div>
+<div class="panel" style="margin-top:12px"><div class="fld"><label for="nm">Name on your certificate</label><input id="nm" value="${(S.name||'').replace(/"/g,'&quot;')}" autocomplete="name" placeholder="Type your full name"></div><p style="font-size:.88rem;color:var(--muted);margin:6px 0 0">Taken from your email address. Change it here if it is not right.</p></div>
+<div style="margin-top:12px"><button class="btn ghost" id="again">Retake the assessment</button></div>`;
+   const stat=()=>!RT()?null:recordCompletion().then(ok=>{const p=$('#rec',el);if(p){p.className='pill '+(ok?'ok':'w');p.textContent=ok?'Recorded for the Compliance team':'Not recorded here: please use step 3'}});
+   if(RT())stat();
+   $('#nm',el).oninput=e=>{S.name=e.target.value;$('#cw',el).innerHTML=certSVG(S.name,S.fin.score,S.fin.date);S.rec=null;save();paintWho()};
+   $('#nm',el).onchange=()=>stat();
+   $('#em',el).onclick=()=>{const a=document.createElement('a');a.href=mailLink();document.body.appendChild(a);a.click();a.remove()};
+   $('#sv',el).onclick=async()=>{const m=$('#svm',el);m.textContent='';try{const blob=await certPNG(),fn='Certificate-'+(S.name||'learner').replace(/[^A-Za-z0-9]+/g,'-')+'.png';const d=window.claude&&claude.use?await claude.use('downloads'):null;if(d){await d.save({filename:fn,data:blob});m.textContent='Saved.'}else{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();m.textContent='Saved.'}}catch(e){m.textContent=(e&&e.code==='declined')?'Not saved.':'Could not save here: take a screenshot instead.'}};
+   $('#cpa',el).onclick=async()=>{try{await navigator.clipboard.writeText(REPORT_TO);$('#cpm',el).textContent='Copied.'}catch(e){$('#cpm',el).textContent='Select the address and copy it.'}};
+   $('#again',el).onclick=()=>{stage='intro';draw()}}
+ };
+ draw();
+};
+
+/* ---------- tab content ---------- */
+/* ---------- extra components ---------- */
+COMP.sorter=(el,key)=>{
+ const D=SORT[key],L=D.L,items=D.items;const st=(S.sortTmp=S.sortTmp||{});
+ const draw=()=>{el.innerHTML=`<p>${D.p}</p><div class="sort">`+items.map((x,i)=>{const g=st[key+i];return `<div class="sortrow"><div>${x[0]}</div><div class="ch">${Object.keys(L).map(k=>`<button data-i="${i}" data-k="${k}" class="${g===k?(k===x[1]?'ok':'no'):''}">${L[k]}</button>`).join('')}</div>${g?`<div class="why">${g===x[1]?'Yes. ':'Not quite. Answer: '+L[x[1]]+'. '}${x[2]}</div>`:''}</div>`}).join('')+`</div>`};
+ el.onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;st[key+b.dataset.i]=b.dataset.k;draw()};
+ draw();
+};
+COMP.clock=el=>{
+ const C={a:['Serious public health threat',2],b:['Death or unanticipated serious deterioration in health',10],c:['Any other serious incident',15]};
+ const today=new Date().toISOString().slice(0,10);
+ const fmt=d=>d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'});
+ el.innerHTML=`<div class="row"><div class="fld"><label for="cd">Date we became aware</label><input type="date" id="cd" value="${today}"></div><div class="fld"><label for="cp">Type of serious incident</label><select id="cp">${Object.entries(C).map(([k,v])=>`<option value="${k}" ${k==='c'?'selected':''}>${v[0]}</option>`).join('')}</select></div></div><div id="cout" style="margin-top:12px"></div><p style="font-size:.85rem;color:var(--muted)">Calendar days, weekends included. We report as soon as possible, and no later than this date. The PRRC decides reportability. This is a teaching aid, not the reporting tool.</p>`;
+ const go=()=>{const v=$('#cd',el).value;if(!v)return;const c=C[$('#cp',el).value];const d=new Date(v+'T00:00:00Z');d.setUTCDate(d.getUTCDate()+c[1]);
+  $('#cout',el).innerHTML=`<div class="res p1"><h3>${c[1]} calendar days</h3><p style="margin:4px 0 0;color:#fff">Latest report date: <b>${fmt(d)}</b></p></div>`};
+ el.oninput=go;el.onchange=go;go();
+};
+COMP.docid=el=>{
+ const T={PROC:'Procedure (SOP), Tier 2',TMPL:'Template or form, Tier 3',POL:'Policy, Tier 0',MAN:'Quality Manual, Tier 1'};
+ const EX=['NHDC-QMS-PROC-NC-001','NHDC-QMS-TMPL-001','NHDC-QMS-POL-001','NHDC-QMS-MAN-001','NHDC-QMS-PROC-CAPA-001'];
+ el.innerHTML=`<div class="row"><div class="fld"><label for="did">Type or pick a document ID</label><input id="did" list="dl" value="${EX[0]}" autocomplete="off" spellcheck="false"><datalist id="dl">${EX.map(x=>`<option value="${x}">`).join('')}</datalist></div></div><div id="dout" style="margin-top:12px"></div>`;
+ const go=()=>{const v=$('#did',el).value.trim().toUpperCase();const p=v.split('-');
+  if(p.length<4||p[0]!=='NHDC'){$('#dout',el).innerHTML=`<div class="callout"><b class="t">Not a controlled ID</b><p>Controlled IDs start NHDC-QMS, then a type code, an optional topic and a number. A document without one is not in the QMS. Ask QRA.</p></div>`;return}
+  const seg=[[p[0],'Organisation prefix (Nexus | hdc)'],[p[1],p[1]==='QMS'?'Quality Management System':'Unrecognised document family'],[p[2],T[p[2]]||'Unrecognised type code']];
+  if(p.length>4)seg.push([p.slice(3,-1).join('-'),'Function or topic']);
+  seg.push([p[p.length-1],'Sequential number']);
+  $('#dout',el).innerHTML=`<div class="grid">${seg.map(s=>`<div class="card"><h3 style="color:var(--red)">${s[0].replace(/[<>&"]/g,'')}</h3><p>${s[1]}</p></div>`).join('')}</div>`};
+ el.oninput=go;go();
+};
+COMP.roles=el=>{
+ el.innerHTML=`<div class="fld"><label for="rl">Choose a role</label><select id="rl">${ROLES.map((r,i)=>`<option value="${i}">${r}</option>`).join('')}</select></div><div id="rout" style="margin-top:12px"></div>`;
+ const go=()=>{const i=+$('#rl',el).value;const rows=MATRIX.filter(r=>r[2][i]==='1');
+  $('#rout',el).innerHTML=`<div class="two"><div class="panel"><h4>What the role does in the QMS</h4><p>${ROLEDOC[i]}</p><p style="margin:0"><span class="pill">All staff</span> Complete QMS training, report nonconformances and near-misses, use only approved documents.</p></div><div class="panel"><h4>Required training: ${rows.length} of ${MATRIX.length} modules</h4><ul class="t">${rows.map(r=>`<li><b>${r[0]}</b> ${r[1]}</li>`).join('')}</ul></div></div><p style="font-size:.85rem;color:var(--muted);margin-top:6px">From the Organisational Competency Matrix (NHDC-QMS-TMPL-005). Required modules are completed before working unsupervised on QMS-relevant activities.</p>`};
+ el.onchange=go;go();
+};
+COMP.ncrcheck=el=>{
+ const I=['Product, process or document affected, with version or lot number','Exact date and time identified','What was observed, factually and specifically','The specific requirement not met (procedure, standard or specification)','Who else was present or affected','Immediate actions already taken','Whether patient safety may be affected'];
+ el.innerHTML=I.map(x=>`<label class="tg"><input type="checkbox"><span>${x}</span></label>`).join('')+`<p class="pill" id="cc">0 of ${I.length} covered</p>`;
+ el.onchange=()=>{const n=$$('input:checked',el).length;$('#cc',el).textContent=`${n} of ${I.length} covered`;$('#cc',el).className='pill '+(n===I.length?'ok':'')};
+};
+const mockHtml=m=>{
+ if(m.k==='em')return `<div class="mock"><div class="mh">${ico('mail')}<b>${m.subj}</b><span class="pill">Email</span></div><div class="mb"><div style="color:var(--muted);font-size:.88rem">From: ${m.from}<br>To: ${m.to}</div><p style="margin-top:8px">${m.body}</p></div></div>`;
+ if(m.k==='doc')return `<div class="mock"><div class="mh">${ico('clip')}<b>${m.name}</b><span class="pill">${m.app}</span></div><div class="mb"><div style="color:var(--muted);font-size:.88rem">${m.meta}</div><p style="margin-top:8px">${m.body}</p></div></div>`;
+ return `<div class="mock"><div class="mh">${ico('users')}<b>Team chat</b><span class="pill">Chat</span></div><div class="mb">${m.lines.map(l=>`<div class="bub"><small>${l[0]}</small>${l[1]}</div>`).join('')}</div></div>`;
+};
+
+/* ---------- infographics ---------- */
+const fst=(ic,h,p,tag='div',extra='')=>`<${tag} class="fs" ${extra}><span class="c">${ic}</span><b>${h}</b>${p}</${tag}>`;
+const INF={
+ stats:()=>`<div class="stats"><div class="stat"><b>11</b><span>Modules</span></div><div class="stat"><b>6</b><span>Scenarios</span></div><div class="stat"><b>20</b><span>Final questions</span></div><div class="stat r"><b>16</b><span>Pass mark</span></div><div class="stat"><b>2h</b><span>In total</span></div></div>`,
+ clauses:()=>`<div class="inf"><h4>The five clauses that carry the system</h4><div class="flow navy">${fst('4','Quality management system','Document control, records, device files')}${fst('5','Management responsibility','Policy, objectives, planning, review')}${fst('6','Resource management','People, infrastructure, work environment')}${fst('7','Product realisation','Design, purchasing, production, validation')}${fst('8','Measurement and improvement','Audits, CAPA, PMS, nonconformance')}</div><div class="par" style="background:var(--navy)"><b>Clause 7 is the engine room.</b> Design control, purchasing, software validation and risk management all live here.</div></div>`,
+ why3:()=>`<div class="grid"><div class="card"><div class="ic">${ico('shield')}</div><h3>Market access</h3><p>CE marking (EU MDR) and UKCA marking (UK MDR) require a certified QMS. No QMS, no products on the market.</p></div><div class="card"><div class="ic">${ico('book')}</div><h3>The law</h3><p>EU MDR Article 10(9) requires a QMS from every manufacturer, and UK MDR 2002 mirrors it. Responsible persons can be personally liable.</p></div><div class="card"><div class="ic">${ico('flag')}</div><h3>Patient safety</h3><p>Our products are used on real patients. ISO 13485 is the framework that makes sure design, validation and monitoring protect them.</p></div></div>`,
+ cost:()=>`<div class="inf"><h4>What non-compliance costs, in three dimensions</h4><div class="grid"><div class="card"><h3>Regulatory</h3><ul class="t"><li>Inspection, and suspension of the CE or UKCA mark</li><li>Notified Body withdrawing the QMS certificate</li><li>Mandatory recall and a public field safety notice</li><li>Prosecution under UK MDR</li></ul></div><div class="card"><h3>Commercial</h3><ul class="t"><li>No CE or UKCA, so no sales</li><li>No NHS contracts without DTAC</li><li>Pipeline deals cancelled</li><li>Competitors take the market</li></ul></div><div class="card"><h3>Human</h3><ul class="t"><li>Patient harm from a defect the QMS would have caught</li><li>Delayed diagnosis from an unvalidated product</li><li>QRA and CEO are named responsible persons</li><li>Anyone who bypasses QMS controls shares responsibility</li></ul></div></div></div>`,
+ products:()=>`<div class="inf"><h4>Our five products and what each needs</h4><div class="scroll"><table><thead><tr><th>Product</th><th>Class</th><th>Route</th><th>What it means for us</th></tr></thead><tbody>
+  <tr><td><b>Solus Endoscopy</b></td><td>IIb software (Rule 11)</td><td>Notified Body (EU), Approved Body (UK)</td><td>Full QMS, annual audit, technical documentation reviewed, IEC 62304 Class C</td></tr>
+  <tr><td><b>Solus Clinical</b></td><td>IIb software (Rule 11)</td><td>Notified Body (EU), Approved Body (UK)</td><td>Full QMS, annual audit, clinical evaluation, IEC 62304 Class C, NHS DTAC</td></tr>
+  <tr><td><b>ImagePort</b></td><td>I hardware (Rule 1)</td><td>Self-declaration (EU Art. 52), UKCA self-declaration</td><td>QMS required, we own technical documentation and PMS</td></tr>
+  <tr><td><b>PacePort</b></td><td>I hardware (Rule 1)</td><td>Self-declaration, UKCA self-declaration</td><td>QMS required, IEC 60601 electrical safety, MHRA registration</td></tr>
+  <tr><td><b>IntelliPort</b></td><td>IIb hardware</td><td>Notified Body (EU), Approved Body (UK)</td><td>Full QMS, embedded IEC 62304 Class B, cybersecurity file, surveillance audits</td></tr></tbody></table></div></div>`,
+ clocks:()=>`<div class="inf"><h4>Vigilance clocks (calendar days from when we became aware)</h4><div class="hb"><span>Serious public health threat</span><div class="t"><b style="width:${2/15*100}%">2</b></div><span>Death or unanticipated serious deterioration</span><div class="t"><b style="width:${10/15*100}%">10</b></div><span>Any other serious incident</span><div class="t"><b style="width:100%">15</b></div></div></div>`,
+ hub:()=>`<div class="inf"><h4>One QMS, many standards</h4><div class="hub"><div class="n"><b>ISO 9001</b>general QMS foundation</div><div class="n"><b>ISO 27001</b>information security</div><div class="n"><b>ISO 14971</b>risk management</div><div class="n"><b>IEC 62304</b>software lifecycle</div><div class="core">ISO 13485</div><div class="n"><b>IEC 62366-1</b>usability</div><div class="n"><b>DCB0129</b>clinical safety</div><div class="n"><b>MDCG 2019-16</b>cybersecurity</div><div class="n"><b>NHS DTAC</b>procurement gate</div></div></div>`,
+ diff:()=>`<div class="inf"><h4>ISO 9001 and ISO 13485 side by side</h4><div class="scroll"><table><thead><tr><th>Aspect</th><th>ISO 9001:2015</th><th>ISO 13485:2016</th></tr></thead><tbody><tr><td>Purpose</td><td>General quality, any sector</td><td>Medical devices, patient safety first</td></tr><tr><td>Risk</td><td>Risk-based thinking</td><td>Risk management mandatory through the lifecycle (ISO 14971)</td></tr><tr><td>Post-market</td><td>Customer satisfaction</td><td>PMS, PMCF, PSUR and vigilance are statutory duties</td></tr><tr><td>Design control</td><td>Design and development, can be excluded</td><td>Mandatory: design controls, DHF, design transfer, validation</td></tr></tbody></table></div></div>`,
+ tiers:()=>`<div class="inf"><h4>39 controlled documents in four tiers</h4><div class="grid"><div class="card"><span class="pill r">Tier 0</span><h3>Policy (2)</h3><p>Quality Policy (POL-001), Quality Objectives (POL-002).</p></div><div class="card"><span class="pill r">Tier 1</span><h3>Quality Manual (1)</h3><p>MAN-001: QMS scope, structure, exclusions and regulatory framework.</p></div><div class="card"><span class="pill r">Tier 2</span><h3>Procedures (24)</h3><p>Document control, management review, design and development, risk, software lifecycle, validation, usability, cybersecurity, change management, PMS, feedback, vigilance, CAPA, internal audit, nonconforming product, complaints, DTAC and more.</p></div><div class="card"><span class="pill r">Tier 3</span><h3>Templates (12)</h3><p>Change request, CAPA form and log, supplier checklist, audit plan and report, training record and matrix, risk file, DHF index, software classification, NCR form, clause matrix, regulatory matrix, master list.</p></div></div></div>`,
+ life:()=>`<div class="inf"><h4>ISO 13485 across the product lifecycle</h4><div class="flow s8">${[['Concept','§7.1, §7.2','Quality planning, customer requirements, intended use, classification'],['Design','§7.3','Design controls, DHF, risk file, usability engineering'],['Development','§7.3, §7.5.6','IEC 62304, verification and validation, SOUP, cybersecurity'],['Certification','§7.3, §8.2','Notified Body, technical documentation, CE/UKCA, EUDAMED and MHRA registration'],['Commercial','§7.2, §7.4','Customer communication, supplier controls, DTAC evidence'],['Post-market','§8.2.1 to 8.2.3','PMS data, complaints, vigilance, PSUR, PMCF, CAPA']].map((x,i)=>fst(`${i+1}`,x[0],`<small>${x[1]}</small><br>${x[2]}`)).join('')}</div></div>`,
+ ncrflow:()=>{const S8=[['You','Open SharePoint, Events, New Event, Nonconformance Report. Go straight to SharePoint, do not email QRA first.','New NCR created'],['You','Section A, Identification: choose the product, the date identified and the NCR type (Product, Process, Document, Near-Miss or Regulatory).','Section A complete'],['You','Section B, Description: what happened, factually, and the requirement not met. Include reference, version or lot numbers.','Section B complete'],['You','Section C, Safety impact: answer all four questions honestly. If unsure, choose “unsure”. Do not understate risk.','Safety assessment recorded'],['You','Submit. You get an automatic confirmation email. The Head of QRA can now see it. Your duty for the initial report is done.','Submitted'],['Head of QRA','Reviews within 1 business day (2 hours if safety-related), classifies it, assigns an Investigation Owner and sets timelines.','Classified and assigned'],['Investigation Owner','Root cause investigation, disposition, CAPA if needed. Vigilance and FSCA assessed for safety-related NCs.','Investigation record'],['Head of QRA','Closes the NCR once effectiveness is verified. You get a closure email.','Closed NCR']];
+  return `<div class="inf"><h4>Eight steps, from you to closure (tap one to open it)</h4><div class="flow s8">${S8.map((j,i)=>fst(`${i+1}`,j[0],'','button',`data-jump="${i}"`)).join('')}</div></div>`+S8.map((j,i)=>`<details class="j"><summary><span class="num">${i+1}</span>${j[0]}<small>${j[2]}</small></summary><div class="jb"><p>${j[1]}</p></div></details>`).join('')},
+ ladder:()=>`<div class="inf"><h4>Escalation: stop at the first person who resolves it</h4><div class="lad">${[['You','Procedure, SharePoint search, QMS induction materials'],['Your line manager','How a procedure applies to your work'],['Head of QRA','Suspected nonconformances, document discrepancies, regulatory doubt. The primary QMS escalation point'],['CTO or function head','Technical issues, software defects with safety implications, cyber events. Head of QRA in parallel'],['CEO, via the Head of QRA','Confirmed serious incidents, major regulatory breaches, potential FSCAs']].map((l,i)=>`<div class="lv"><div class="no">${i+1}</div><div><b>${l[0]}</b><small>${l[1]}</small></div></div>`).join('')}</div></div>`
+};
+const nxt=(a,b)=>`<div class="nav2"><button class="btn ghost" data-go="${a}">Back</button><button class="btn red" data-go="${b}">Next module</button></div>`;
+const hero=(k,t,p)=>`<div class="hero"><div class="kick">${k}</div><h2>${t}</h2><p style="margin-top:8px">${p}</p></div>`;
+
+const MODS=[
+{id:'m0',t:'Start here',ic:'home',html:()=>`
+<div class="hero"><div class="kick">Nexus | hdc staff training</div><h1>ISO 13485 in Practice</h1><p style="margin-top:10px;max-width:60ch">The standard, the regulations behind it, and the everyday habits that keep our devices on the market: reporting nonconformances and near-misses, using only approved documents, and knowing who to ask.</p></div>
+<div data-c="who"></div>
+${INF.stats()}
+${INF.loop()}
+<div class="grid">
+<div class="card"><div class="ic">${ico('users')}</div><h3>Who it is for</h3><p>Every member of staff. It combines our ISO 13485 awareness training and the mandatory QMS staff training. Role specific modules in the competency matrix are separate.</p></div>
+<div class="card"><div class="ic">${ico('clock')}</div><h3>When</h3><p>Within 30 days of joining, then a refresher every 12 months. Do one module at a time. Progress is saved in this browser.</p></div>
+<div class="card"><div class="ic">${ico('shield')}</div><h3>Why it matters</h3><p>Our CE and UKCA marks, our NHS contracts and the safety of patients all rest on a QMS that people actually use.</p></div></div>
+<div class="sec"><h3>How the course works</h3><ul class="t"><li>Modules 1 to 4 explain the standard, the regulations and how our QMS is built.</li><li>Modules 5 to 8 are what you do: raise NCRs, control documents, and escalate.</li><li>Module 9 covers the ten most common mistakes. Module 10 is the scenario lab.</li><li>Module 11 is a 20 question assessment. Pass mark 16. Then your certificate.</li></ul></div>
+${callout('The one idea','If in doubt, raise it. It costs nothing to raise an NCR that turns out not to be needed. It can cost everything not to raise one that was.')}
+<div class="nav2"><span></span><button class="btn red" data-go="1">Start module 1</button></div>`},
+
+{id:'m1',t:'What it is, and why',ic:'book',html:()=>`
+${hero('Module 1','What ISO 13485 is, and why we need it','The QMS standard for medical devices, and the three reasons it is not optional.')}
+<div class="callout"><b class="t">ISO 13485:2016, clause 1</b><p>“…requirements for a quality management system where an organisation needs to demonstrate its ability to provide medical devices and related services that consistently meet customer requirements and applicable regulatory requirements.”</p></div>
+<div class="sec"><h3>Who it applies to</h3><p>Any organisation in the medical device supply chain: manufacturers, suppliers and service providers. We need it as a device developer and manufacturer.</p></div>
+${INF.clauses()}
+${INF.stats2()}
+<div class="sec"><h3>Three reasons it is non-negotiable</h3></div>${INF.why3()}
+<div class="sec"><h3>Quality is a commercial asset too</h3><p>A mature QMS is one of the strongest commercial tools a digital health company has. It is our market access strategy, it unlocks NHS procurement through DTAC, and it is the evidence investors and customers ask to see.</p></div>
+${INF.cost()}
+${callout('Our commitment','“Every member of our team is personally accountable for quality… built in from the very first line of code and the very first component, never inspected in at the end.” Quality Policy, NHDC-QMS-POL-001.')}
+<div class="sec"><h3>Module check</h3></div><div data-c="quiz:m1"></div>
+<div class="nav2"><button class="btn ghost" data-go="0">Back</button><button class="btn red" data-go="2">Next module</button></div>`},
+
+{id:'m2',t:'The regulatory landscape',ic:'flag',html:()=>`
+${hero('Module 2','The regulatory landscape','EU MDR, UK MDR, the MHRA and NHS DTAC, and what each one asks of us.')}
+<div data-c="tabs:reg"></div>
+${INF.classmap()}
+${INF.products()}
+<div class="sec"><h3>Vigilance clocks</h3><p>If a device is involved in a serious incident, the clock runs from when we become aware, and we report as soon as possible. Try the dates.</p></div>
+${INF.vigtl()}<div data-c="clock"></div>
+${callout('Why you care','You may be the first person at Nexus | hdc to hear about an incident, on a call, in an email or in a test. The clock starts at awareness, so raise it the same day and let QRA assess it.')}
+<div class="sec"><h3>Module check</h3></div><div data-c="quiz:m2"></div>
+${nxt(1,3)}`},
+
+{id:'m3',t:'Standards that work together',ic:'chart',html:()=>`
+${hero('Module 3','Standards that work together','ISO 13485 is the core. The others plug into it.')}
+${INF.hub()}
+<div data-c="tabs:std"></div>
+${INF.diff()}
+<div class="sec"><h3>Module check</h3></div><div data-c="quiz:m3"></div>
+${nxt(2,4)}`},
+
+{id:'m4',t:'Our QMS in practice',ic:'route',html:()=>`
+${hero('Module 4','Our QMS in practice','How the QMS is built and where it touches each product from concept to post-market.')}
+${INF.pyramid()}
+${INF.tiers()}
+${INF.life()}
+<div class="sec"><h3>Where the QMS lives</h3><p>All 39 documents are version controlled in SharePoint, and printed copies are uncontrolled. Module 7 shows how to use it.</p></div>
+${callout('Own your records','Every design decision, test result and risk assessment must be documented. If it is not recorded in SharePoint, it did not happen, as far as a regulator is concerned.')}
+<div class="sec"><h3>Module check</h3></div><div data-c="quiz:m4"></div>
+${nxt(3,5)}`},
+
+{id:'m5',t:'Nonconformances and near-misses',ic:'flag',html:()=>`
+${hero('Module 5','Nonconformances and near-misses','What counts, why every one must be reported, and why near-misses matter as much as failures.')}
+<div class="callout"><b class="t">Definition</b><p>A nonconformance is the non-fulfilment of a requirement, whether it comes from ISO 13485, EU MDR, a Nexus | hdc procedure, a product specification or a customer commitment.</p></div>
+${INF.safepyr()}
+<div data-c="tabs:nc"></div>
+<div class="sec"><h3>Why every one must be reported</h3><div class="grid">
+<div class="card"><h3>It is the law</h3><p>ISO 13485 §8.3 and §8.5, and EU MDR Article 10, require nonconformances to be identified, controlled and corrected. An unreported one means the CAPA system cannot work.</p></div>
+<div class="card"><h3>Patients</h3><p>An unreported defect, connectivity failure or data error in software like Solus Endoscopy could reach a patient.</p></div>
+<div class="card"><h3>Audits</h3><p>Our Notified Body audits the NCR system every year. A pattern of underreporting, or no NCRs at all, is a major nonconformance in its own right.</p></div>
+<div class="card"><h3>Improvement</h3><p>Every NCR is data. CAPA uses trends to fix products, processes and procedures.</p></div>
+<div class="card"><h3>You</h3><p>An NCR is your record that you spotted a problem and escalated it. Not raising one leaves you exposed.</p></div>
+<div class="card"><h3>Culture</h3><p>We do not penalise people for finding problems. We penalise people for hiding them.</p></div></div></div>
+${callout('Not reporting is itself a nonconformance','It creates a second compliance failure on top of the first.')}
+<div class="sec"><h3>Report these, not these</h3><div class="two"><div class="say"><b>Report a near-miss when</b><ul class="t"><li>It could have caused a product nonconformance if not caught</li><li>A procedure was nearly not followed, unnoticed</li><li>Patient safety could have been affected</li><li>A regulatory deadline was nearly missed</li><li>You see a condition that raises future risk</li></ul></div><div class="avoid"><b>Never</b><ul class="t"><li>Decide it was not a real problem and move on</li><li>Mention it verbally and call it handled</li><li>Assume someone else reported it</li><li>Wait to see if anything bad happens</li></ul></div></div></div>
+<div class="sec"><h3>Try it: what type is it?</h3></div><div data-c="sorter:nc"></div>
+<div class="sec"><h3>Module check</h3></div><div data-c="quiz:m5"></div>
+${nxt(4,6)}`},
+
+{id:'m6',t:'Raising an NCR',ic:'ticket',html:()=>`
+${hero('Module 6','Raising an NCR, step by step','What to do in SharePoint, what to write, and what happens to it afterwards.')}
+<div class="callout"><b class="t">The golden rule: if in doubt, raise it</b><p>Raise an NCR immediately when a product, component or release fails a test; a procedure was not followed as written; a customer or clinician reports a problem; you used the wrong document version; a regulatory deadline was missed or nearly missed; a supplier delivers goods that do not match the order; or anything simply does not feel right.</p></div>
+${INF.ncrflow()}
+<div class="sec"><h3>Writing it well</h3></div><div data-c="tabs:good"></div>
+<div class="sec"><h3>Before you submit</h3><p>Tick what you have covered in your description.</p></div><div data-c="ncrcheck"></div>
+${callout('Raise first, investigate second','You can update an NCR. You cannot undo a missed reporting window. Duplicate NCRs are easy to merge. Missing NCRs are a compliance failure.')}
+<div class="sec"><h3>Module check</h3></div><div data-c="quiz:m6"></div>
+${nxt(5,7)}`},
+
+{id:'m7',t:'Document control and SharePoint',ic:'lock',html:()=>`
+${hero('Module 7','Document control and SharePoint','One source of truth for every QMS document, and how to use it.')}
+<div class="callout"><b class="t">The rule</b><p>All QMS documents live in SharePoint. There is no other authorised source. If it is in SharePoint and marked Approved, that is the version you must use.</p></div>
+${INF.doccheck()}
+<div class="sec"><h3>Try it: can you use it?</h3></div><div data-c="sorter:src"></div>
+<div class="sec"><h3>Finding the right document</h3><ol class="t"><li>Sign in with your Nexus | hdc single sign-on, the same as Microsoft 365. If you cannot, contact IT.</li><li>Open QMS Documents from the left navigation.</li><li>Search by document ID or keyword, or browse Tier then Function.</li><li>Check the Revision, Effective Date and Status columns. Use only <b>Approved</b>.</li><li>Open and use it. Share the link, never a copy.</li><li>When a document changes you are notified by email and in the training tracker. Complete assigned training promptly.</li></ol></div>
+<div class="sec"><h3>Reading a document ID</h3></div><div data-c="docid"></div>
+<div class="sec"><h3>Around SharePoint</h3></div><div data-c="tabs:sp"></div>
+<div class="sec"><h3>When something is wrong with a document</h3><p>Never improvise. Pick the situation.</p></div><div data-c="tabs:doc"></div>
+<div class="sec"><h3>Module check</h3></div><div data-c="quiz:m7"></div>
+${nxt(6,8)}`},
+
+{id:'m8',t:'Your role and escalation',ic:'users',html:()=>`
+${hero('Module 8','Your role and escalation','What the standard asks of you personally, which training your role needs, and who to go to.')}
+<div class="sec"><h3>What ISO 13485 asks of you</h3><div class="scroll"><table><thead><tr><th>Your obligation</th><th>In practice</th></tr></thead><tbody>
+<tr><td><b>Complete mandatory training</b></td><td>By the deadline set in SharePoint. Overdue training is a compliance gap. Refreshers are due within 12 months.</td></tr>
+<tr><td><b>Follow your procedures</b></td><td>Read the ones for your role before you start. If one changes, complete the updated training before continuing.</td></tr>
+<tr><td><b>Use approved documents only</b></td><td>Retrieved from SharePoint, status Approved.</td></tr>
+<tr><td><b>Raise NCRs promptly</b></td><td>Same working day. Do not wait for more information or for someone else.</td></tr>
+<tr><td><b>Respond to NCR and CAPA actions</b></td><td>Complete assigned actions by the due date. Overdue actions are flagged at Management Review.</td></tr>
+<tr><td><b>Escalate uncertainty</b></td><td>If unsure whether something is a nonconformance, whether a document is current, or whether a reporting duty applies, ask QRA. Never guess.</td></tr>
+<tr><td><b>Protect patient data</b></td><td>Do not access, share or process patient data outside approved systems. GDPR and DTAC duties are personal as well as organisational.</td></tr></tbody></table></div></div>
+<div class="sec"><h3>Your role</h3><p>Choose a role to see what it does and which training modules it needs.</p></div><div data-c="roles"></div>
+<div class="sec"><h3>Who do you go to?</h3></div>${INF.stairs()}${INF.ladder()}<div data-c="sorter:esc"></div>
+<div class="sec"><h3>Module check</h3></div><div data-c="quiz:m8"></div>
+${nxt(7,9)}`},
+
+{id:'m9',t:'Common mistakes',ic:'check',html:()=>{const M=[['“It was not a big deal”','Every failure to meet a requirement is an NCR. Small ones today become systemic issues tomorrow. Raise it.'],['Using a saved or printed document','Saved copies go stale. The footer says uncontrolled for a reason. Open it from SharePoint.'],['Waiting for more information first','Raise first, investigate second. You can update an NCR but not undo a missed window.'],['Assuming someone else will raise it','If you saw it, you raise it. Duplicates merge easily. Missing NCRs do not.'],['Ticking the training box quickly','Training records are audited and understanding is tested. Incomplete understanding creates personal exposure.'],['Agreeing verbally to “keep it informal”','The QMS has no verbal register. If it is not in SharePoint, it does not exist.'],['Fixing a problem without documenting it','You lose the root cause analysis and the chance to improve. Fix and raise.'],['Closing without an effectiveness check','Completing the action is not enough. Verify the problem did not recur, or the closure is itself a process NC.'],['Sharing QMS documents by email or Teams','Attachments are uncontrolled. Share the SharePoint link.'],['Not reading the procedure before a new activity','Procedures change. “I have always done it this way” is not a defence. Check the current version first.']];
+ return `${hero('Module 9','Ten common mistakes','Open each one to see what to do instead.')}
+${M.map((m,i)=>`<details class="j"><summary><span class="num">${i+1}</span>${m[0]}</summary><div class="jb"><p>${m[1]}</p></div></details>`).join('')}
+<div class="sec"><h3>Module check</h3></div><div data-c="quiz:m9"></div>
+${nxt(8,10)}`}},
+
+{id:'m10',t:'Scenario lab',ic:'lab',html:()=>`
+${hero('Module 10','Scenario lab','Six everyday cases. Choose the best response at each step. Wrong answers explain why.')}
+<div data-c="lab"></div>
+<div class="nav2"><button class="btn ghost" data-go="9">Back</button><button class="btn red" data-go="11">Next module</button></div>`},
+
+{id:'m11',t:'Assessment and certificate',ic:'award',html:()=>`
+${hero('Module 11','Final assessment','Twenty questions across the whole course. Pass mark 16 of 20.')}
+<div data-c="fin"></div>
+<div class="nav2"><button class="btn ghost" data-go="10">Back</button><span></span></div>`}
+];
+
+/* ---------- SVG infographics ---------- */
+const NV='#1F2336',RD='#B80F2E',N2='#2F3A5C',SL='#475569',MD='#94A3B8',TN='#EBF0F5',OKc='#17744A',WR='#8F5500';
+const svgBox=(t,vb,inner,alt)=>`<div class="inf"><h4>${t}</h4><svg viewBox="${vb}" role="img" aria-label="${alt}" style="width:100%;height:auto;display:block" font-family="Arial,Helvetica,sans-serif">${inner}</svg></div>`;
+const T_=(x,y,s,t,o='')=>`<text x="${x}" y="${y}" font-size="${s}" ${o}>${t}</text>`;
+const tier=(y1,y2,col,hw=.6)=>{const a=(y1-20)*hw,b=(y2-20)*hw;return `<polygon points="${300-a},${y1} ${300+a},${y1} ${300+b},${y2} ${300-b},${y2}" fill="${col}" stroke="#fff" stroke-width="3"/>`};
+Object.assign(INF,{
+ stats2:()=>`<div class="stats"><div class="stat"><b>39</b><span>Controlled documents</span></div><div class="stat"><b>24</b><span>Procedures</span></div><div class="stat"><b>5</b><span>Products</span></div><div class="stat r"><b>5</b><span>DTAC domains</span></div><div class="stat"><b>3</b><span>Vigilance clocks</span></div></div>`,
+ loop:()=>{const cx=300,cy=228,R=118;const N=[['Design','§7.3'],['Build, validate','§7.3, §7.5.6'],['Certify and release','§8.2'],['Monitor','PMS, complaints'],['Improve','CAPA']];
+  let s=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${TN}" stroke-width="22"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${RD}" stroke-width="3" stroke-dasharray="8 8"/>`;
+  N.forEach((n,i)=>{const a=(-90+72*i)*Math.PI/180,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);const right=Math.cos(a)>=-.1;
+   s+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="30" fill="${i===4?RD:NV}" stroke="#fff" stroke-width="4"/>`+T_(x.toFixed(1),(y+8).toFixed(1),22,i+1,`text-anchor="middle" fill="#fff" font-weight="700"`);
+   const lx=Math.abs(Math.cos(a))<.2?x:(right?x+40:x-40),anc=Math.abs(Math.cos(a))<.2?'middle':(right?'start':'end'),ly=Math.abs(Math.cos(a))<.2?y-50:y+2;
+   s+=T_(lx.toFixed(1),ly.toFixed(1),17,n[0],`text-anchor="${anc}" font-weight="700" fill="${NV}"`)+T_(lx.toFixed(1),(ly+18).toFixed(1),13,n[1],`text-anchor="${anc}" fill="${SL}"`)});
+  s+=`<circle cx="${cx}" cy="${cy}" r="62" fill="${RD}"/>`+T_(cx,cy-2,19,'Patient',`text-anchor="middle" fill="#fff" font-weight="700"`)+T_(cx,cy+20,19,'safety',`text-anchor="middle" fill="#fff" font-weight="700"`);
+  return svgBox('The quality loop every product goes round','0 0 600 400',s,'Quality loop: design, build and validate, certify and release, monitor, improve, around patient safety')},
+ classmap:()=>{let s=`<rect x="10" y="20" width="270" height="250" rx="14" fill="${TN}"/><rect x="320" y="20" width="270" height="250" rx="14" fill="${NV}"/>`+T_(145,52,18,'CLASS I HARDWARE',`text-anchor="middle" font-weight="700" fill="${NV}"`)+T_(145,72,13,'Self-declaration',`text-anchor="middle" fill="${SL}"`)+T_(455,52,18,'CLASS IIb',`text-anchor="middle" font-weight="700" fill="#fff"`)+T_(455,72,13,'Notified Body (EU), Approved Body (UK)',`text-anchor="middle" fill="${MD}"`);
+  [['ImagePort',100],['PacePort',170]].forEach(p=>s+=`<rect x="35" y="${p[1]}" width="220" height="52" rx="10" fill="#fff" stroke="${MD}"/>`+T_(145,p[1]+32,18,p[0],`text-anchor="middle" font-weight="700" fill="${NV}"`));
+  [['Solus Endoscopy','software, Class C',92],['Solus Clinical','software, Class C',152],['IntelliPort','hardware, embedded Class B',212]].forEach(p=>s+=`<rect x="345" y="${p[2]}" width="220" height="50" rx="10" fill="${N2}"/>`+T_(455,p[2]+22,17,p[0],`text-anchor="middle" font-weight="700" fill="#fff"`)+T_(455,p[2]+40,12,p[1],`text-anchor="middle" fill="${MD}"`));
+  s+=`<rect x="170" y="296" width="260" height="46" rx="23" fill="${RD}"/>`+T_(300,325,17,'All five need the QMS',`text-anchor="middle" font-weight="700" fill="#fff"`)+`<path d="M145 270 L145 290 L230 296M455 270 L455 290 L370 296" stroke="${RD}" stroke-width="3" fill="none"/>`;
+  return svgBox('Our five products, by class','0 0 600 355',s,'Class I: ImagePort and PacePort. Class IIb: Solus Endoscopy, Solus Clinical, IntelliPort. All need the QMS.')},
+ vigtl:()=>{const x=d=>40+d*34.67;let s=`<rect x="${x(0)}" y="118" width="${x(2)-x(0)}" height="22" fill="${RD}"/><rect x="${x(2)}" y="118" width="${x(10)-x(2)}" height="22" fill="${WR}"/><rect x="${x(10)}" y="118" width="${x(15)-x(10)}" height="22" fill="${SL}"/>`;
+  for(let d=0;d<=15;d++)s+=`<line x1="${x(d)}" y1="140" x2="${x(d)}" y2="${d%5?148:154}" stroke="${NV}" stroke-width="2"/>`+(d%5===0||d===2?T_(x(d),174,13,d,`text-anchor="middle" fill="${NV}"`):'');
+  s+=T_(300,196,13,'calendar days from when we became aware',`text-anchor="middle" fill="${SL}"`);
+  s+=`<line x1="${x(0)}" y1="60" x2="${x(0)}" y2="118" stroke="${NV}" stroke-width="3"/><path d="M${x(0)} 60 l34 10 l-34 10z" fill="${NV}"/>`+T_(x(0)+2,48,15,'AWARE',`font-weight="700" fill="${NV}"`);
+  [[2,RD,'2 days','Serious public health threat',-1],[10,WR,'10 days','Death or serious deterioration',1],[15,SL,'15 days','Any other serious incident',-1]].forEach(m=>{const px=x(m[0]);const anc=m[0]===15?'end':'middle';const lx=m[0]===15?px+10:px;
+   s+=`<circle cx="${px}" cy="129" r="13" fill="#fff" stroke="${m[1]}" stroke-width="5"/>`;
+   const up=m[4]<0;s+=T_(lx+(m[0]===2?70:0),up?36:224,20,m[2],`text-anchor="${m[0]===2?'start':anc}" font-weight="700" fill="${m[1]}"`)+T_(lx+(m[0]===2?70:0),up?56:244,13,m[3],`text-anchor="${m[0]===2?'start':anc}" fill="${SL}"`)});
+  return svgBox('The three vigilance clocks','0 0 600 262',s,'Timeline: 2 days for serious public health threat, 10 days for death or serious deterioration, 15 days for any other serious incident')},
+ hub:()=>{const cx=300,cy=200;const N=[['ISO 9001','general QMS'],['ISO 27001','information security'],['ISO 14971','risk management'],['IEC 62304','software lifecycle'],['IEC 62366-1','usability'],['MDCG 2019-16','cybersecurity'],['NHS DTAC','procurement gate'],['DCB0129','clinical safety']];
+  let s='',p='';N.forEach((n,i)=>{const a=(-90+45*i)*Math.PI/180,x=cx+235*Math.cos(a),y=cy+148*Math.sin(a);s+=`<line x1="${cx}" y1="${cy}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${MD}" stroke-width="2.5" stroke-dasharray="5 5"/>`;
+   p+=`<rect x="${(x-72).toFixed(1)}" y="${(y-26).toFixed(1)}" width="144" height="52" rx="12" fill="${i%2?N2:NV}" stroke="#fff" stroke-width="3"/>`+T_(x.toFixed(1),(y-3).toFixed(1),16,n[0],`text-anchor="middle" font-weight="700" fill="#fff"`)+T_(x.toFixed(1),(y+16).toFixed(1),12,n[1],`text-anchor="middle" fill="${MD}"`)});
+  return svgBox('One QMS, many standards','0 0 600 400',s+`<circle cx="${cx}" cy="${cy}" r="68" fill="${RD}" stroke="#fff" stroke-width="5"/>`+T_(cx,cy-4,22,'ISO 13485',`text-anchor="middle" font-weight="700" fill="#fff"`)+T_(cx,cy+18,14,'the QMS core',`text-anchor="middle" fill="#fff"`)+p,'ISO 13485 at the centre with eight related standards and requirements around it')},
+ pyramid:()=>{const L=[[20,90,RD,'2','Policy','POL-001, POL-002'],[90,160,N2,'1','Quality Manual','MAN-001'],[160,230,NV,'24','Procedures','Tier 2 SOPs, PROC'],[230,300,SL,'12','Templates','Tier 3 forms, TMPL']];let s='';
+  L.forEach((l,i)=>{s+=tier(l[0],l[1],l[2]);const my=(l[0]+l[1])/2;s+=T_(300,my+8,26,l[3],`text-anchor="middle" font-weight="700" fill="#fff"`);s+=`<line x1="${300+(my-20)*.6+14}" y1="${my}" x2="486" y2="${my}" stroke="${MD}" stroke-dasharray="4 4"/>`+T_(494,my-2,17,l[4],`font-weight="700" fill="${NV}"`)+T_(494,my+16,13,l[5],`fill="${SL}"`)});
+  s+=T_(10,40,13,'Tier 0',`fill="${SL}"`)+T_(10,110,13,'Tier 1',`fill="${SL}"`)+T_(10,180,13,'Tier 2',`fill="${SL}"`)+T_(10,250,13,'Tier 3',`fill="${SL}"`);
+  return svgBox('The QMS pyramid: 39 controlled documents','0 0 700 312',s,'Pyramid of four tiers: 2 policies, 1 manual, 24 procedures, 12 templates')},
+ safepyr:()=>{let s=tier(20,100,RD)+tier(100,190,N2)+tier(190,300,SL);
+  s+=T_(300,80,18,'!',`text-anchor="middle" font-weight="700" fill="#fff"`)+T_(300,152,22,'NCRs',`text-anchor="middle" font-weight="700" fill="#fff"`)+T_(300,250,26,'Near-misses',`text-anchor="middle" font-weight="700" fill="#fff"`);
+  const R=(y,t,u)=>T_(490,y,17,t,`font-weight="700" fill="${NV}"`)+T_(490,y+18,13,u,`fill="${SL}"`);
+  s+=R(50,'Serious incident','Harm, vigilance, recall')+R(135,'Nonconformances','Real failures to meet a requirement')+R(245,'Observations, close calls','Many more, free warnings');
+  s+=`<path d="M70 290 L70 40" stroke="${OKc}" stroke-width="4"/><path d="M70 36 l-9 16 h18z" fill="${OKc}"/>`+T_(78,170,14,'Report the base',`fill="${OKc}" font-weight="700" transform="rotate(-90 78 170)"`);
+  return svgBox('Why near-misses matter','0 0 700 312',s,'Safety pyramid: many near-misses at the base, fewer nonconformances above, rare serious incidents at the top')},
+ stairs:()=>{const S=[['You','check the procedure'],['Line manager','how it applies'],['Head of QRA','suspected NC, regulatory doubt'],['CTO / function head','technical, patient safety'],['CEO via QRA','serious incident, FSCA']];let s='';
+  S.forEach((n,i)=>{const h=70+i*45,x=15+i*115,col=[SL,N2,NV,N2,RD][i];s+=`<rect x="${x}" y="${300-h}" width="110" height="${h}" fill="${col}" stroke="#fff" stroke-width="3"/>`+T_(x+55,300-h+36,30,i+1,`text-anchor="middle" font-weight="700" fill="#fff"`);
+   s+=T_(x+55,300-h-30,14,n[0],`text-anchor="middle" font-weight="700" fill="${NV}"`)+T_(x+55,300-h-12,11,n[1],`text-anchor="middle" fill="${SL}"`)});
+  s+=T_(300,330,13,'Stop at the first step that resolves it. Safety issues go to QRA in parallel.',`text-anchor="middle" fill="${SL}"`);
+  return svgBox('Escalation staircase','0 0 600 340',s,'Five-step escalation staircase: you, line manager, Head of QRA, CTO, CEO via QRA')},
+ doccheck:()=>svgBox('One source of truth','0 0 600 210',`<rect x="215" y="55" width="170" height="100" rx="14" fill="${OKc}"/>`+T_(300,100,20,'SharePoint',`text-anchor="middle" font-weight="700" fill="#fff"`)+T_(300,124,14,'status: Approved',`text-anchor="middle" fill="#fff"`)+[['Desktop PDF',20,25],['Printed copy',20,95],['Teams attachment',20,150],['Email copy',430,25],['Shared drive',430,95],['Draft status',430,150]].map(b=>`<rect x="${b[1]}" y="${b[2]}" width="150" height="38" rx="10" fill="#FCEAED" stroke="${RD}"/>`+T_(b[1]+75,b[2]+25,14,b[0],`text-anchor="middle" fill="${RD}" font-weight="700"`)+`<path d="M${b[1]+(b[1]<300?150:0)+6*(b[1]<300?1:-1)} ${b[2]+19} L${b[1]<300?215:385} 105" stroke="${RD}" stroke-width="2" stroke-dasharray="4 4" fill="none"/>`+`<path d="M${b[1]+60} ${b[2]+8} l30 22M${b[1]+90} ${b[2]+8} l-30 22" stroke="${RD}" stroke-width="3" opacity=".0"/>`).join('')+T_(300,196,13,'Everything else is uncontrolled the moment it leaves SharePoint.',`text-anchor="middle" fill="${SL}"`),'Only SharePoint Approved is controlled; PDFs, printouts, attachments, email and drafts are not')
+});
+
+function nav(){
+ $('#rail').innerHTML=MODS.map((m,i)=>`<button data-go="${i}" class="${S.done[m.id]||(i===0&&S.cur>0)?'done':''}" ${i===S.cur?'aria-current="true"':''}><span class="n">${i}</span>${ico(m.ic)}<span class="lbl-long">${m.t}</span><span class="tick">${ico('check')}</span></button>`).join('');
+ const n=MODS.filter((m,i)=>S.done[m.id]).length,tot=MODS.length-1;
+ $('#pt').textContent=`${n} of ${tot}`;$('#pb').style.width=(n/tot*100)+'%';
+}
+function show(i,noscroll){
+ S.cur=i;save();const m=MODS[i];
+ $('#main').innerHTML=m.html();
+ $$('[data-c]').forEach(el=>{const [t,k]=el.dataset.c.split(':');COMP[t](el,k)});
+ nav();paintWho();if(!noscroll)window.scrollTo({top:0});
+}
+document.addEventListener('click',e=>{const jb=e.target.closest('[data-jump]');if(jb){const d=$$('details.j')[+jb.dataset.jump];if(d){$$('details.j').forEach(x=>x.open=false);d.open=true;d.scrollIntoView({behavior:'smooth',block:'start'})}return}const g=e.target.closest('[data-go]');if(g&&!g.closest('[data-c]'))show(+g.dataset.go)});
+show(Math.min(S.cur||0,MODS.length-1),true);
+</script></body></html>
